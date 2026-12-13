@@ -1559,10 +1559,12 @@ const armShader=`
 `
 // Portrait-space eyelids. Only pixels inside the lenses are sampled. The lash,
 // crease and lower-lash textures are the original plate, not vector replacements.
-const eyePlate=surface(540,170),ink=eyePlate.getContext('2d')
+// Clear margin is at least 12 texels at full size, including a closed blink.
+// Stop at quarter resolution so the outermost texels always remain clear.
+const eyeLeft=360,eyeOrigin=516,eyeWidth=540,eyeHeight=170,eyeLastMip=2
+const eyePlate=surface(eyeWidth,eyeHeight),ink=eyePlate.getContext('2d')
 const attachment=id=>imgs[4+layers.findIndex(l=>l.id===id)]
 let eyeClosed,eyeStamp='',eyeBase,eyeResult
-const eyeWidth=540,eyeOrigin=516
 const edgeFade=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)}
 // Positions are relative to the iris centre, increasing toward the nose.
 // Each column describes the inner lash edges measured from the HD artwork.
@@ -1581,22 +1583,22 @@ for(let side=0;side<2;side++){
   const a=anchors[k-1],b=anchors[k],t=(u-a[0])/(b[0]-a[0])
   const up=a[1]+(b[1]-a[1])*t-side*.6,lo=a[2]+(b[2]-a[2])*t
   const span=edgeFade(-95,-58,u)*(1-edgeFade(48,77,u))
-  eyeCols.push({u,dir,side,col:cx+dir*u-360,up,lo,span})
+  eyeCols.push({u,dir,side,col:cx+dir*u-eyeLeft,up,lo,span})
  }
 }
 function paintEyes(eyes){
  const stamp=eyes.map(v=>v.toFixed(3)).join()
  if(stamp===eyeStamp)return false
  if(!eyeClosed){
-   const closedPlate=surface(540,170),cl=closedPlate.getContext('2d')
+   const closedPlate=surface(eyeWidth,eyeHeight),cl=closedPlate.getContext('2d')
    cl.drawImage(imgs[1],3,2.5,77,78,28,0,178,170)
    cl.drawImage(imgs[1],132,2.5,77,78,339,0,178,170)
-   eyeClosed=cl.getImageData(0,0,540,170).data
+   eyeClosed=cl.getImageData(0,0,eyeWidth,eyeHeight).data
  }
  if(!eyeStamp){
    // assemble() invalidates this atlas cache when a layer is toggled.
-   eyeBase=atlas.getContext('2d').getImageData(360,516,540,170).data
-   eyeResult=ink.createImageData(540,170)
+   eyeBase=atlas.getContext('2d').getImageData(eyeLeft,eyeOrigin,eyeWidth,eyeHeight).data
+   eyeResult=ink.createImageData(eyeWidth,eyeHeight)
  }
  eyeStamp=stamp
  const src=eyeBase,dst=eyeResult.data
@@ -1643,7 +1645,7 @@ function paintEyes(eyes){
    const wx=xSrc-ia,wy=ySrc-ib
    for(let k=0;k<3;k++){
     const top=src[p+k]+wx*(src[p+k+4]-src[p+k])
-    const bottom=src[p+2160+k]+wx*(src[p+2164+k]-src[p+2160+k])
+    const bottom=src[p+eyeWidth*4+k]+wx*(src[p+eyeWidth*4+4+k]-src[p+eyeWidth*4+k])
     dst[a+k]=top+(bottom-top)*wy
     if(crescent>0)dst[a+k]+=(246-dst[a+k])*crescent
    }
@@ -3249,11 +3251,12 @@ function renderer(){
  ${extraBrowShape}
  vec4 hd=texture(faces,clamp((h+vec2(0,browOffset))/1254.,0.,1.));
  if(h.y<0.||h.y>1254.||h.x<0.||h.x>1254.)hd=vec4(0);
- vec2 local=(h-vec2(360,516))/vec2(540,170);
- if(all(greaterThanEqual(local,vec2(0)))&&all(lessThanEqual(local,vec2(1)))){
- vec4 drawn=texture(features,local);
+ // Sample across the entire portrait. A conditional texture() at the
+ // patch boundary makes mip derivatives undefined for straddling quads.
+ // CLAMP_TO_EDGE extends the transparent padding, never a hard crop.
+ vec2 eyeUV=(h-vec2(${eyeLeft}.0,${eyeOrigin}.0))/vec2(${eyeWidth}.0,${eyeHeight}.0);
+ vec4 drawn=texture(features,eyeUV);
  hd=drawn+hd*(1.-drawn.a);
- }
  float blush=fall(e-vec2(15.*side,65.),vec2(94.,42.));
  hd.rgb=mix(hd.rgb,vec3(.98,.48,.44)*hd.a,blush*mood.z*.18);
  hd.rgb*=1.-mood.w*.6*fall(h-vec2(632,545),vec2(390,214));
@@ -3339,6 +3342,8 @@ function renderer(){
  gl.activeTexture(gl.TEXTURE0+i);gl.uniform1i(gl.getUniformLocation(p,["art","faces","sleeve","garment","strands","features","tail","wardrobe","hipArt","waist"][i]),i)
  gl.bindTexture(gl.TEXTURE_2D,textures[i]=gl.createTexture());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
  for(let param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE)
+ // Coarser levels would average the moving lashes into the clear border.
+ if(c===eyePlate)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,eyeLastMip)
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D)})
  refresh=()=>planesList.forEach((c,i)=>{
  gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[i])
