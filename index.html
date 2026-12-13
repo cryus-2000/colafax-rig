@@ -784,7 +784,19 @@ const lensShader=`
  vec4 lensUpper(vec2 at){
   bool r=at.x<876.;
   vec4 ink=texture(garment,at/vec2(1752.,2336.));
-  if(parts.w>.5)return hipUpper(at,ink,r);
+  if(parts.w>.5){
+   if(!r&&fx.z>.5&&at.y>767.&&at.x>980.&&at.x<1285.){
+    // Bunch the short sleeve up the arm as the elbow bends. Keep the
+    // original gauntlet underneath and move the cuff as a rigid piece.
+    float pull=performanceFx.w*smoothstep(767.,816.,at.y);
+    vec4 cuff=shortSleeve(at+pull*vec2(17.,66.));
+    vec2 delta=at-vec2(1110.,894.);
+    float d=dot(delta,normalize(vec2(79.,240.)));
+    float cap=1.-smoothstep(35.,37.,length(delta))*smoothstep(-13.,-5.,d);
+    return cuff+hipTex(at-vec2(980.,700.))*(1.-cuff.a)*cap;
+   }
+   return hipUpper(at,ink,r);
+  }
   vec2 e=r?mix(vec2(657,833),vec2(645,845),fx.z):mix(vec2(1091,833),vec2(1107,845),fx.z);
   vec2 w=r?mix(vec2(558,1134),vec2(560,1168),fx.z):mix(vec2(1189,1134),vec2(1192,1168),fx.z);
   if(fx.z>.5)return windbreakerEnd(ink,at-e,normalize(w-e),r?1.:-1.);
@@ -810,28 +822,42 @@ function poseArms(angles,coat,p,time,shrug){
   const settle=ramp((p-.82)/.18)
   const drift=Math.sin(time*1.92+(right?0:1.2))*settle
   const swing=Math.sin(lift*Math.PI)
-  const shoulder=shrug?(right?14:11)*lift+7*swing+drift:6*swing-(right?9:short?10:7)*lift
+  const shoulder=shrug?(right?7.5:7)*lift+3*swing+drift:6*swing-(right?9:short?10:7)*lift
   angles[i]=lerp(angles[i],-sign*shoulder,lock)
   angles[i+1]*=1-lock;angles[i+2]*=1-lock
   const a=angles[i]*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
   const ex=sx+(e[0]-sx)*c-(e[1]-sy)*s,ey=sy+(e[1]-sy)*c+(e[0]-sx)*s
   const rest=Math.atan2(w[1]-e[1],w[0]-e[0])+a
-  const pitch=(right?1.14:1.04)+.09*Math.sin(turn*Math.PI)-.06*settle+.019*drift
-  const target=shrug?(right?Math.PI+pitch:-pitch):(right?(night&&coat?.048:-.027):Math.PI+(short?.46:.33))
+  const pitch=(right?1.16:1.10)+.055*Math.sin(turn*Math.PI)-.04*settle+.019*drift
+  const target=shrug?(right?Math.PI+pitch:-pitch):(right?(night&&coat?.074:-.017):Math.PI+(short?.46:.33))
   const theta=lerp(rest,target,turn)
   const len0=Math.hypot(w[0]-e[0],w[1]-e[1])
   // The short sleeve covers the elbow. Its handoff point sits lower
   // than the physical joint, so use the full bone length as it clears.
   const extent=shrug?len0*.975:right?len0*.84:short?Math.hypot(w[0]-bind[i+1][0],w[1]-bind[i+1][1]):len0*.96
-  const len=lerp(len0,extent,turn)-len0*(shrug?.16:.12)*Math.sin(turn*Math.PI)
+  const len=lerp(len0,extent,turn)-len0*(shrug?.18:.12)*Math.sin(turn*Math.PI)
   const wx=ex+Math.cos(theta)*len,wy=ey+Math.sin(theta)*len
-  const grasp=ramp((p-start-.05)/.29)
+  const grasp=ramp((p-start-.04)/.34)
+  const cuffPull=short?ramp((turn-.035)/.44):0
   const glove=night&&shown(right?'gloveR':'gloveL')
   return {right,short,long,glove,gauntlet:!right&&night&&shown('gauntletL'),
-   e,w,ex,ey,wx,wy,a,theta,len,len0,grasp,heel:4,bend:Math.abs(theta-rest),
+   e,w,ex,ey,wx,wy,a,theta,len,len0,turn,cuffPull,grasp,heel:4,bend:Math.abs(theta-rest),
    open:ramp((p-start-.12)/.58),drift,shrug}
  }
- return {r:side(true),l:side(false),fold}
+ const r=side(true),l=side(false)
+ if(!shrug){
+  // Guide the tucked hand along the far side of the front forearm.
+  // Without this constraint the fingertips emerge below the opposite cuff
+  // as the two elbows move through different arcs.
+  const tuck=ramp((p-.535)/.09)*(1-ramp((p-.73)/.14))
+  const span=r.len+79,dx=l.ex-r.ex,dy=l.ey-r.ey
+  const perp=dy*Math.cos(l.theta)-dx*Math.sin(l.theta)
+  const angle=l.theta-Math.PI-Math.asin(Math.max(-1,Math.min(1,perp/span)))
+  const da=Math.min(.025,Math.max(-.19,angle-r.theta))*tuck
+  r.theta+=da;r.bend-=da
+  r.wx=r.ex+r.len*Math.cos(r.theta);r.wy=r.ey+r.len*Math.sin(r.theta)
+ }
+ return {r,l,fold}
 }
 
 const {paintForearms,prepareForearms}=(()=>{
@@ -901,14 +927,14 @@ const {paintForearms,prepareForearms}=(()=>{
   const {gauntlet,glove,len,heel}=arm
   const elbow=gauntlet?37:35,bulge=gauntlet?43:40
   const wrist=glove?25:22.5
-  const hand=glove?24:21
+  const hand=glove?20:18
   const tip=len+heel
   const path=new Path2D()
   path.moveTo(0,-elbow)
   path.bezierCurveTo(len*.19,-bulge-6,len*.36,-bulge-2,len*.57,-bulge*.85)
   path.bezierCurveTo(len*.74,-bulge*.71,len*.91,-wrist,len,-wrist)
   path.bezierCurveTo(len+heel*.29,-wrist,tip-heel*.43,-hand,tip,-hand)
-  path.arc(tip,0,hand,-Math.PI/2,Math.PI/2)
+  path.ellipse(tip,0,9,hand,0,-Math.PI/2,Math.PI/2)
   path.bezierCurveTo(tip-heel*.47,hand,len+heel*.3,wrist,len,wrist)
   path.bezierCurveTo(len*.86,wrist+1,len*.68,bulge*.71,len*.52,bulge*.87)
   path.bezierCurveTo(len*.24,bulge*1.12,len*.13,elbow,0,elbow)
@@ -1016,131 +1042,155 @@ const {paintForearms,prepareForearms}=(()=>{
   ctx.translate(ex,ey)
   // Initially the arm emerges through the open edge of the short sleeve.
   // The forearm turns in front of the fabric as the elbow closes.
-  if(arm.short&&arm.bend<1.29){
+  if(arm.short&&arm.cuffPull<1){
    ctx.save();ctx.rotate(arm.a)
-   const hide=between(arm.bend,.8,1.29)
-   ctx.translate(0,-hide*96)
+   const hide=arm.cuffPull
+   ctx.translate(-17*hide,-66*hide-26*between(hide,.76,1))
    ctx.beginPath();ctx.moveTo(-310,46);ctx.lineTo(-39,44)
    ctx.quadraticCurveTo(16,39,77,2);ctx.lineTo(310,-68)
    ctx.lineTo(310,610);ctx.lineTo(-310,610);ctx.closePath()
    ctx.restore();ctx.clip()
   }
   ctx.rotate(theta)
-  if(grasp<.18){
-   // The relaxed fingertips curl behind the palm before the gripping
-   // fingers open. Neither hand is ever flattened into a single line.
-   ctx.save()
+  // A single opaque hand owns the wrist. Never alpha-blend two sets of
+  // fingers. Hold the original while at rest, then rotate the articulated hand.
+  if(grasp===0){
    const rad=long?(night?63:56):35
    ctx.beginPath();ctx.arc(0,0,rad,Math.PI/2,Math.PI*1.5)
    ctx.lineTo(70,-110);ctx.lineTo(570,-110);ctx.lineTo(570,110);ctx.lineTo(70,110);ctx.closePath();ctx.clip()
-   const curl=between(grasp,0,.18)
-   ctx.globalAlpha=1-between(grasp,.048,.125)
-   if(!long)ctx.drawImage(original,0,0,110+len0,264,-110,-132,110+len,264)
-   const base=long?(night?23:-34):0
-   const n=220
-   const width=264*(1-.14*curl)
-   ctx.drawImage(original,110+len0+base,0,n,264,len+base-(long?(night?42:14)*grasp:1),-width/2,n*(1-.54*curl),width)
-   ctx.restore()
-  }
-  if(grasp>0){
-   ctx.save()
-   ctx.globalAlpha=between(grasp,.005,.086)
-   lowerArm(arm)
-   ctx.restore()
-  }
+   const base=long?(night?23:-34):-110-len0
+   ctx.drawImage(original,110+len0+base,0,220-base,264,len+base,-132,220-base,264)
+  }else lowerArm(arm)
   ctx.restore()
  }
 
  const skinInk='#54232b',edge='#100f19'
- // Back of the hand over the opposite upper arm. The thumb hooks behind
- // the bicep. Offset the knuckles so that each finger follows its contour.
- function restingHand(arm){
-  const {glove,wx,wy,theta,grasp,right,open}=arm
-  if(grasp<=.048)return
+ // Each hand has one continuous wrist and one set of knuckles. Coordinates
+ // are in the palm’s own frame, ordered across the knuckles.
+ // A row gives the knuckle, middle joint, fingertip and finger half width.
+ const relaxed=[
+  [85,-17,121,-17,158,-9,8.3],
+  [90,-5,127,2,154,24,8.5],
+  [84,8,116,16,135,36,7.9],
+  [76,18,101,24,115,44,6.7]
+ ]
+ const cupped=[
+  [65,-17,96,-22,118,-37,7.3],
+  [73,-9,111,-13,138,-27,8.1],
+  [76,2,110,1,136,-12,7.2],
+  [69,14,97,16,119,4,6.5]
+ ]
+ const draped=[
+  [57,-19,80,-22,95,-29,6.3],
+  [67,-7,99,-10,114,-17,7.5],
+  [69,7,102,6,121,-1,8],
+  [65,21,94,24,114,17,7.8]
+ ]
+ function finger([x,y,j,k,u,v,r],glove,front,index){
   ctx.save()
-  ctx.translate(wx,wy)
-  ctx.rotate(theta+(right?-.065:-.21)*open)
-  if(right)ctx.scale(1,-1)
-  ctx.globalAlpha=between(grasp,.048,.125)
-  ctx.scale(right?.71:.75+.21*open,right?1-.34*open:1)
-  const skin=linear(0,-36,0,36,'#d58e82','#ffe3d1','#fff3e5','#ffebd8','#ecafa0')
-  const fabric=linear(0,-32,3,30,'#171520','#2d2933','#46404a','#312e38')
-  // One silhouette keeps the webbing continuous with the palm. Bend the
-  // distal joints around the arm instead of ending in four straight tips.
-  const shape='M-5 22 Q11 23 27 29 Q45 35 65 31 L88 30 Q93 30 96 28 L112 18 Q118 13 112 9 Q109 7 106 8 L91 14 L78 13 L95 11 L116 0 Q122 -4 119 -9 Q116 -13 110 -11 L92 -5 L72 -5 L89 -7 L105 -17 Q112 -21 108 -27 Q106 -30 100 -28 L83 -21 L61 -21 L72 -23 L86 -34 Q90 -38 86 -42 Q83 -45 77 -41 L63 -34 L44 -32 Q34 -32 27 -29 Q8 -22 -5 -22'
-  const fade=linear(-7,0,7,0,skinInk+'00',skinInk)
-  ctx.save();ctx.translate(-2,-6)
-  draw(shape,linear(7,0,42,0,'rgba(47,18,34,0)','rgba(47,18,34,'+.26*open+')'));ctx.restore()
-  draw(shape,skin,fade,2)
-  draw('M80 13L64 12L55 9M74 -5L60 -5L49 -8M63 -21L49 -19L42 -21',null,'#91433c',1.55)
-  draw('M50 -20 L83 -21 103 -28 83 -17Z M58 -5 L92 -5 113 -11 92 0Z M59 10L89 14L107 8L91 18Z M6 -23Q25 -27 34 -31L63 -34L77 -41L66 -30L37 -25Z','#da806c5c')
-  draw('M101 14q6 -6 11 -3l-1 4 -9 4Z M108 -5q6 -6 10 -2l-1 4 -9 4Z M97 -22q6 -6 10 -3l-1 4 -8 4Z M77 -36l7 -5q3 2 1 5l-6 4Z','#fff9ebbb','#cb786e86',1)
-  draw('M89 25l2 -3m-4 2 1 -2M92 6l2 -4M84 -12l2 -3M68 -27l1 -2',null,'#c7766c9e',1.25)
+  ctx.translate(x,y)
+  const angle=Math.atan2(k-y,j-x)
+  ctx.rotate(angle)
+  const a=Math.hypot(j-x,k-y),b=(u-j)*Math.cos(angle)+(v-k)*Math.sin(angle)
+  const d=(v-k)*Math.cos(angle)-(u-j)*Math.sin(angle),end=a+b
+  const shape=`M-14 ${-r} Q0 ${-r-1} ${a-5} ${-r} Q${a} ${-r} ${a+5} ${-r+d*.12}
+   L${end-2} ${d-r*.73} C${end+8} ${d-r*.67} ${end+6} ${d+r*.45} ${end} ${d+r*.65}
+   L${a+4} ${r+d*.12} Q${a} ${r+1} ${a-6} ${r} L-12 ${r}`
+  const skin=linear(0,-r,0,r+Math.max(0,d*.5),index<2?'#d19083':'#eca797','#ffe5d2','#fff1e4','#efb2a3')
+  // Shade through the joint, avoiding a band of flat colour on bent tips.
+  draw(shape,skin,linear(-11,0,7,0,skinInk+'00',skinInk),1.85)
+  ctx.save();ctx.clip(new Path2D(shape))
+  draw(`M${a-4} ${-r} L${end} ${d-r} L${a+4} ${-r+4}Z`,'#ba655a42')
+  draw(`M${a-3} ${-r+1}l2 4m1 -4 1 2`,null,'#b866597e',1.2)
+  if(front){
+   ctx.save();ctx.translate(a,0);ctx.rotate(Math.atan2(d,b))
+   draw('M-4 -4Q7 -8 19 -3Q14 3 4 4L0 4Z',linear(0,-7,0,6,'#ffd6bf00','#fff0de79','#ffe0cc20'))
+   ctx.restore()
+  }else{
+   ctx.save();ctx.translate(end,d);ctx.rotate(Math.atan2(d,b))
+   draw('M-9 -4Q-4 -6 2 -3Q4 1 0 3L-9 3Z','#fff8edbd','#bb756866',1)
+   ctx.restore()
+  }
   if(glove){
-   const cover='M-9 24 Q10 22 26 30 Q46 36 76 32 Q72 23 77 13 L82 12 Q78 4 80 -6 L74 -6 Q69 -13 71 -22 L60 -21 Q55 -27 57 -34 L38 -33 Q6 -23 -8 -24'
-   draw(cover,fabric,edge,2)
-   draw('M76 13L53 9M76 -5L51 -7M67 -21L46 -19',null,edge,1.9)
-   draw('M69 28Q67 20 71 15M74 10Q71 3 74 -3M66 -9L65 -18M53 -23L51 -30',null,'#c2b9c480',1.25)
-   draw('M7 -21 Q23 -12 9 23 L-3 21 Q8 0 -2 -21Z','#191823',edge,1.8)
-   draw('M22 -16L46 -22M25 -8L50 -11M26 4L51 5M22 13L46 20',null,'#a896a240',1.7)
-   draw('M8 -9 L15 -9 L14 7 L7 7Z','#918e98',edge,1.4)
-  }else draw('M13 -20L39 -25L51 -22Q35 -22 13 -20M20 -6L51 -12L43 -7Z','#df8f823e')
-  ctx.restore()
+   const cut=a*.55
+   draw(`M-16 -15H${cut} Q${cut-4} 0 ${cut} 15H-16Z`,
+    linear(0,-r,0,r,'#1b1821','#453d40','#292631'),edge,2)
+   draw(`M${cut-4} -7q-2 7 0 14`,null,'#d9ced15c',1.25)
+  }
+  ctx.restore();ctx.restore()
  }
- // Foreshortened palms in three-quarter view. The index and middle
- // fingers sit on the far edge. The thumb crosses the heel in front.
- function openPalm(arm){
-  const {glove,right,wx,wy,theta,open,grasp,drift}=arm
-  if(grasp<=.048)return
+ function movingHand(arm){
+  const {glove,right,wx,wy,theta,shrug,drift,turn,grasp}=arm
+  const open=between(turn,.03,.89),curl=between(grasp,.06,.94)
+  const spread=.48*curl+.52*open
+  const roll=.06*(1-curl)+(shrug?open*(.88+.024*drift):open*(right?.18:-.18))
+  const wrist=glove?25:22.5
   ctx.save()
   ctx.translate(wx,wy)
   if(right)ctx.scale(-1,1)
-  const axis=right?Math.PI-theta:theta
-  const roll=open*(.99+drift*.024)
-  ctx.rotate(axis+roll)
-  ctx.globalAlpha=between(grasp,.048,.125)
-  const skin=linear(0,-31,3,25,'#f5b3a7','#ffe5d3','#fff2e1','#f6c6b1')
-  const fabric=linear(13,-31,22,29,'#5a5255','#39353e','#26232d','#15141e')
+  ctx.rotate((right?Math.PI-theta:theta)+roll)
   const rim=glove?edge:skinInk
-  const shade=linear(0,-22,0,15,'#f0a596','#ffeedc','#ffdfca','#e8a499')
-  // Fingers splay from individual knuckles with a bent distal joint.
-  function digit(x,y,len,a,tint,width){
-   ctx.save()
-   ctx.translate(x,y);ctx.rotate(a+(1-open)*.33)
-   ctx.scale(len/69*(.86+.14*open),width)
-   draw('M-10 -6Q5 -9 17 -6L34 -4Q40 -5 45 -8L56 -15Q65 -21 69 -16Q72 -13 67 -9L50 5Q45 9 35 10L7 10Q-1 10 -10 8',
-    tint,skinInk,1.85)
-   draw('M13 7L39 6Q47 5 56 -3L66 -10Q51 8 43 8L31 9Z','#de8e804d')
-   draw('M43 -4L46 0M27 -3L28 0',null,'#b2605a9c',.96)
-   if(glove)draw('M-11 -7Q6 -10 19 -6Q16 2 18 11L-10 10',fabric,edge,1.6)
+  const c=Math.cos(roll),s=Math.sin(roll)
+  const heel=(x,y)=>[c*x+s*y,c*y-s*x].join(' ')
+  const restLength=arm.long?.92:1.10
+  const xScale=lerp(restLength,1,curl)-(right&&!shrug?.4:0)*open
+  const yScale=1-(right&&!shrug?.32:0)*open
+  const fingers=relaxed.map((row,i)=>row.map((a,k)=>{
+   const target=(shrug?cupped:draped)[i][k]
+   if(k===6)return lerp(a,target,spread)*yScale
+   const fraction=spread+(i-1.5)*.08*spread*(1-spread)
+   return lerp(a,target,fraction)*(k%2?yScale:xScale)
+  }))
+  const width=lerp(32,shrug?26:30,open)*yScale
+  const x=lerp(88,shrug?74:66,spread)*xScale
+  const skin=linear(20,-32,27,34,'#e7998b','#ffe0cb','#fff2e6','#ffebd5','#e7a192')
+  const leather=linear(19,-34,30,30,'#1b1821','#474045','#383136','#201f28')
+  const fill=glove?leather:skin
+  const palm=`M${heel(-10,-wrist)} Q${heel(15,-wrist)} ${x*.56} ${-width+1}
+   Q${x*.8} ${-width-3} ${x} ${-width+4}
+   Q${x+12} 0 ${x-2} ${width-2}
+   Q${x*.72} ${width+6} ${x*.43} ${width-1}
+   Q${heel(10,wrist)} ${heel(-10,wrist)}`
+  const fade=linear(-10*c,10*s,4*c,-4*s,rim+'00',rim)
+  // The cast shadow stays on the opposite arm as the fingers settle.
+  if(!shrug&&!right&&open>.55){
+   ctx.save();ctx.translate(-2,-7);ctx.globalAlpha=between(open,.55,1)*.22
+   draw(palm,linear(0,0,38,0,'#45193100','#451931'))
+   for(const [a,b,j,k,u,v] of fingers)draw(`M${a} ${b}L${j} ${k}L${u} ${v}`,null,'#451931',13)
    ctx.restore()
   }
-  digit(57,-21,72,-.245,shade,1)
-  digit(64,-12,81,-.108,skin,1.05)
-  digit(68,-2,70,.023,skin,.98)
-  digit(63,9,54,.119,shade,.89)
-  // Transform the two ends of the wrist cross section back into palm
-  // space. The heel turns with the hand but these points stay on the arm.
-  const c=Math.cos(roll),s=Math.sin(roll),r=glove?25:22.5
-  const hook=(along,across)=>[c*along+s*across,c*across-s*along].join(' ')
-  const path='M'+hook(-11,-r)+' Q'+hook(5,-r)+' 24 -28Q43 -35 57 -29Q70 -24 77 -11Q84 2 77 14Q62 25 42 26Q'+hook(-1,r)+' '+hook(-11,r)
-  const fade=linear(-11*c,11*s,8*c,-8*s,rim+'00',rim)
-  draw(path,glove?fabric:skin,fade,2.15)
-  draw('M14 20Q38 27 62 14L77 10Q61 29 29 25Z',glove?'#09081465':'#e1817449')
-  draw('M41 -16Q53 -5 66 -5M39 9Q51 3 65 5',null,glove?'#aba2ae62':'#cf796b99',1.4)
-  if(glove)draw('M2 -20Q12 0 1 23L12 25Q23 2 14 -25Z','#171722',edge,1.65)
-  ctx.save()
-  ctx.translate(22,0);ctx.rotate(.72*(1-open)+.11)
-  ctx.scale(1,.67+.33*open)
-  draw('M-11 -11Q6 -25 7 -36L11 -52Q14 -60 20 -55Q24 -51 23 -39L24 -26Q24 -16 36 -8',
-   skin,skinInk,1.95)
-  draw('M10 -31Q18 -33 22 -29M14 -48L15 -52Q18 -55 20 -50L20 -45',null,'#cd786ca6',1.2)
+  draw(palm,fill,fade,2)
+  for(let i=0;i<4;i++)finger(fingers[i],glove,shrug,i)
+  // Merge the metacarpals under the finger roots. Keep the distal joints
+  // outside this mask, including at the extremes of wrist rotation.
+  draw(`M6 -19 Q${x*.68} ${-width-4} ${x-5} ${-width+3}
+   Q${x+5} 0 ${x-3} ${width-4}
+   Q${x*.75} ${width+4} 6 20Z`,fill)
   if(glove){
-   draw('M-12 -10Q2 -20 7 -36Q17 -36 24 -32Q23 -18 36 -8L19 8L2 8',fabric)
-   draw('M-12 -10Q2 -20 7 -36Q17 -36 24 -32Q23 -18 36 -8',null,edge,2)
-   draw('M6 -30L22 -27M3 -13Q15 -7 14 4',null,'#b4aeb568',1.4)
-  }else draw('M-2 -11Q19 -16 28 5Q19 -9 -2 -11','#de907c66')
-  ctx.restore();ctx.restore()
+   ctx.save();ctx.clip(new Path2D(palm))
+   draw('M-2 -32Q7 -2 -4 32L8 32Q19 4 9 -32Z','#211d26',edge,1.6)
+   ctx.restore()
+   draw('M6 -20Q12 -10 10 5M22 -13L47 -18M26 0L51 -3',null,'#e4d2ce45',1.4)
+  }else draw('M19 -15Q37 -24 52 -20L33 -17Z M28 6Q40 6 56 1L49 5Z','#d6897740')
+  // Thumb points diagonally along the palm. Rotate its base with the
+  // thenar pad. When draped on a sleeve it tucks behind the index finger.
+  const thumb=shrug?1:1-between(spread,.02,.64)
+  if(thumb>0){
+   ctx.save()
+   ctx.translate(x*.39,9)
+   ctx.rotate(lerp(.36,shrug?-.63:-.2,spread))
+   ctx.scale(lerp(arm.long?.93:1.09,.79,spread)*thumb,lerp(1,.87,spread)*Math.sqrt(thumb))
+   draw('M-10 7Q6 22 31 18Q42 17 54 12L77 7Q85 4 86 -2Q84 -8 72 -7L52 -5Q36 -6 20 -11',skin,skinInk,1.8)
+   draw('M52 -4Q60 1 73 -1L82 -3Q79 6 70 6L51 8Q32 15 18 13L43 5Z','#d47c6f4f')
+   draw('M52 -4L54 1M74 -4Q79 -5 82 -3',null,'#ab5e5980',1.3)
+   if(glove){
+    draw('M-11 7Q4 22 31 18L51 14Q45 7 46 -6L20 -12L-10 -13',leather)
+    draw('M-10 7Q4 22 31 18L51 14Q45 7 46 -6L20 -12',null,edge,2)
+    draw('M42 -5Q41 7 46 14M-3 5Q10 14 22 12',null,'#afa4aa87',1.25)
+   }
+   ctx.restore()
+  }
+  ctx.restore()
  }
  function paintForearms(pose,z,cx,cy,lean,turn,dy){
   if(!active&&!pose?.fold)return
@@ -1164,8 +1214,7 @@ const {paintForearms,prepareForearms}=(()=>{
     ctx.fill(contour(arm).path);ctx.restore()
    }
    forearm(arm)
-   if(arm.shrug)openPalm(arm)
-   else restingHand(arm)
+   if(arm.grasp>0)movingHand(arm)
    if(arm.long){
     ctx.save();ctx.translate(arm.ex,arm.ey);ctx.rotate(arm.theta)
     sleeve(arm,plates[arm.right?0:1].cloth);ctx.restore()
@@ -3246,7 +3295,7 @@ function tick(time){
  [e[2]+val('brow')*.01,e[3]+val('smile')*.01,Math.max(e[4],val('red')*.01),e[5]],
  [+$('#head').checked,+$('#torso').checked,+shown('lip'),+night],springs.slice(0,4),springs.slice(4),armPose(reach,coat,angle,Math.tanh(ax),Math.tanh(ay),night),...hips,
  [10,11,12,13].map(blendFace),[blendFace(15),blendFace(14),t,armPoseData?.fold||0],
-  ...extraWeights(blendFace),[0,springs[4]*.32,springs[5]*.38,0])
+  ...extraWeights(blendFace),[0,springs[4]*.32,springs[5]*.38,armPoseData?.l.cuffPull||0])
  paintForearms(armPoseData,z,cx,cy,lean,val('turn')+ax*4,breath-lift*65-rise)
  lighting.finish(!!armPoseData?.fold&&$('#torso').checked,t)
  finishPerformance(time)
