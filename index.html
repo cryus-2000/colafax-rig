@@ -60,7 +60,6 @@ article.plain:before,article.location:before{display:none}
 article.location:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 78%,#090c1b66),radial-gradient(ellipse 80% 90%,transparent 40%,#0b0a2238)}
 #stage{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 #stage:active{cursor:grabbing}
-article.location #stage{filter:drop-shadow(0 6px 12px #0e10213b)}
 #contact{position:absolute;top:0;left:0;width:460px;height:78px;transform-origin:0 0;pointer-events:none;display:none;background:radial-gradient(ellipse 92px 17px at 31% 50%,#0a0614bd,transparent),radial-gradient(ellipse 92px 17px at 69% 50%,#0a0614bd,transparent),radial-gradient(ellipse 222px 36px at 50% 50%,#14102688,transparent)}
 article.location #contact{display:block}
 #status{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);background:#171824db;padding:10px 16px;border-radius:9px;max-width:88%;overflow-wrap:anywhere}
@@ -365,7 +364,7 @@ body.silver{--accent:#a4dafa;--lavender:#afddfa}
     <div class="sectionTitle"><h2>动作</h2><button id="stop" hidden><i data-icon="stop"></i>停止</button></div>
     <div id="acts"></div>
     <div id="photography">
-     <button id="aim" aria-pressed="false"><i data-icon="focus"></i>举相机</button>
+     <button id="shrug" aria-pressed="false"><i data-icon="shrug"></i>无奈摊手</button>
      <button id="shoot" aria-pressed="false" title="单眼取景并拍照 (P)"><i data-icon="camera"></i>拍照</button>
     </div>
    </section>
@@ -489,7 +488,7 @@ function chooseScene(i){
  all('.scenery').forEach((p,j)=>p.classList.toggle('current',j===i))
  all('#locations button, #swatches button').forEach((p,j)=>p.setAttribute('aria-pressed',j===i))
  $('#bg span').textContent=i>=3?sceneNames[i]:'更多'
- controls.blur.disabled=i>=3
+ controls.blur.disabled=controls.relight.disabled=i>=3
 }
 
 const controls={}
@@ -500,7 +499,7 @@ function group(title,items){
  let a=controls[id]=l.querySelector('input')
  a.oninput=()=>{l.lastChild.value=id==='duration'?(a.value/1000).toFixed(2)+'s':a.value;a.style.setProperty('--f',(a.value-min)/(max-min)*100+'%')};a.oninput()
  }}
-group('场景',[['blur','背景虚化',0,10,1]])
+group('场景',[['blur','背景虚化',0,10,1],['relight','环境光',0,100,78]])
 controls.blur.closest('.group').id='scenePanel'
 $('#scenePanel h3').remove()
 $('#backdrop').append($('#scenePanel'))
@@ -849,6 +848,38 @@ function lensMesh(vertices,coat,night,fold){
  return vertices
 }
 
+// The wrist follows a circular arc around its elbow. Opening the palms
+// is delayed until the forearms clear the hips. Both sides reverse in place.
+function poseShrug(angles,coat,p,time){
+ const bind=armBind(coat,night)
+ const lock=ramp(p/.13),fold=.40*ramp((p-.13)/.28)
+ function side(right){
+  const i=right?1:4,sign=right?-1:1
+  const short=!right&&night&&!!coat,long=!!coat&&!short
+  const [sx,sy]=bind[i],e=short?[1110,894]:bind[i+1],w=bind[i+2]
+  const start=right?.13:.185
+  const lift=ramp((p-start)/.70),turn=ramp((p-start-.11)/.64)
+  const settle=ramp((p-.82)/.18)
+  const drift=Math.sin(time*1.92+(right?0:1.2))*settle
+  angles[i]=lerp(angles[i],-sign*((right?14:11)*lift+7*Math.sin(lift*Math.PI)+drift),lock)
+  angles[i+1]*=1-lock;angles[i+2]*=1-lock
+  const a=angles[i]*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
+  const ex=sx+(e[0]-sx)*c-(e[1]-sy)*s,ey=sy+(e[1]-sy)*c+(e[0]-sx)*s
+  const rest=Math.atan2(w[1]-e[1],w[0]-e[0])+a
+  const pitch=(right?1.14:1.04)+.09*Math.sin(turn*Math.PI)-.06*settle+.019*drift
+  const theta=lerp(rest,right?Math.PI+pitch:-pitch,turn)
+  const len0=Math.hypot(w[0]-e[0],w[1]-e[1])
+  const len=len0*(1-.16*Math.sin(turn*Math.PI)-.025*turn)
+  const wx=ex+Math.cos(theta)*len,wy=ey+Math.sin(theta)*len
+  const grasp=ramp((p-start-.05)/.29)
+  const glove=night&&shown(right?'gloveR':'gloveL')
+  return {right,short,long,glove,gauntlet:!right&&night&&shown('gauntletL'),
+   e,w,ex,ey,wx,wy,a,theta,len,len0,grasp,heel:4,bend:Math.abs(theta-rest),
+   open:ramp((p-start-.12)/.58),drift,shrug:true,clear:0}
+ }
+ return {shrug:true,r:side(true),l:side(false),fold,lift:0,camera:{scale:1}}
+}
+
 const {poseLens,paintLens,prepareLens}=(()=>{
  const rad=Math.PI/180
  const overlay=document.getElementById('lensOverlay')
@@ -1077,7 +1108,7 @@ const {poseLens,paintLens,prepareLens}=(()=>{
   const near=1+.24*(scale-1)
   const elbow=gauntlet?37:35,bulge=(gauntlet?43:40)*near
   const wrist=(glove?25:22.5)*near
-  const hand=(glove?31:29)*scale
+  const hand=arm.shrug?(glove?24:21):(glove?31:29)*scale
   const tip=len+heel
   const path=new Path2D()
   path.moveTo(0,-elbow)
@@ -1150,7 +1181,8 @@ const {poseLens,paintLens,prepareLens}=(()=>{
    outline.addColorStop((elbow+band)/(tip+elbow),rim)
    outline.addColorStop((elbow+band+1)/(tip+elbow),glove?edge:skinInk)
   }
-  outline.addColorStop(1,glove?edge:skinInk)
+  if(arm.shrug)outline.addColorStop((elbow+len-9)/(tip+elbow),glove?edge:skinInk)
+  outline.addColorStop(1,(glove?edge:skinInk)+(arm.shrug?'00':''))
   ctx.strokeStyle=outline;ctx.lineWidth=2.3;ctx.stroke(path)
   ctx.restore()
  }
@@ -1159,7 +1191,7 @@ const {poseLens,paintLens,prepareLens}=(()=>{
   const radius=night?65:68,center=night?0:right?-11:13
   const move=between(bend,.04,1.44)
   const offset=move*(night?45:43)
-  const end=len-grasp*(night?42:14)
+  const end=len-grasp*((night?42:14)+(arm.shrug?18:0))
   const fixed=76
   ctx.save()
   ctx.beginPath()
@@ -1223,7 +1255,7 @@ const {poseLens,paintLens,prepareLens}=(()=>{
    lowerArm(arm,camera.scale)
    ctx.restore()
   }
-  if(long)sleeve(arm,cloth)
+  if(long&&!arm.shrug)sleeve(arm,cloth)
   ctx.restore()
  }
 
@@ -1301,6 +1333,61 @@ const {poseLens,paintLens,prepareLens}=(()=>{
   }
   ctx.restore()
  }
+ // Foreshortened palms in three-quarter view. The index and middle
+ // fingers sit on the far edge. The thumb crosses the heel in front.
+ function openPalm(arm){
+  const {glove,right,wx,wy,theta,open,grasp,drift}=arm
+  if(grasp<=.048)return
+  ctx.save()
+  ctx.translate(wx,wy)
+  if(right)ctx.scale(-1,1)
+  const axis=right?Math.PI-theta:theta
+  const roll=open*(.99+drift*.024)
+  ctx.rotate(axis+roll)
+  ctx.globalAlpha=between(grasp,.048,.125)
+  const skin=linear(0,-31,3,25,'#f5b3a7','#ffe5d3','#fff2e1','#f6c6b1')
+  const fabric=linear(13,-31,22,29,'#5a5255','#39353e','#26232d','#15141e')
+  const rim=glove?edge:skinInk
+  const shade=linear(0,-22,0,15,'#f0a596','#ffeedc','#ffdfca','#e8a499')
+  // Fingers splay from individual knuckles with a bent distal joint.
+  function digit(x,y,len,a,tint,width){
+   ctx.save()
+   ctx.translate(x,y);ctx.rotate(a+(1-open)*.33)
+   ctx.scale(len/69*(.86+.14*open),width)
+   draw('M-10 -6Q5 -9 17 -6L34 -4Q40 -5 45 -8L56 -15Q65 -21 69 -16Q72 -13 67 -9L50 5Q45 9 35 10L7 10Q-1 10 -10 8',
+    tint,skinInk,1.85)
+   draw('M13 7L39 6Q47 5 56 -3L66 -10Q51 8 43 8L31 9Z','#de8e804d')
+   draw('M43 -4L46 0M27 -3L28 0',null,'#b2605a9c',.96)
+   if(glove)draw('M-11 -7Q6 -10 19 -6Q16 2 18 11L-10 10',fabric,edge,1.6)
+   ctx.restore()
+  }
+  digit(57,-21,72,-.245,shade,1)
+  digit(64,-12,81,-.108,skin,1.05)
+  digit(68,-2,70,.023,skin,.98)
+  digit(63,9,54,.119,shade,.89)
+  // Transform the two ends of the wrist cross section back into palm
+  // space. The heel turns with the hand but these points stay on the arm.
+  const c=Math.cos(roll),s=Math.sin(roll),r=glove?25:22.5
+  const hook=(along,across)=>[c*along+s*across,c*across-s*along].join(' ')
+  const path='M'+hook(-11,-r)+' Q'+hook(5,-r)+' 24 -28Q43 -35 57 -29Q70 -24 77 -11Q84 2 77 14Q62 25 42 26Q'+hook(-1,r)+' '+hook(-11,r)
+  const fade=linear(-11*c,11*s,8*c,-8*s,rim+'00',rim)
+  draw(path,glove?fabric:skin,fade,2.15)
+  draw('M14 20Q38 27 62 14L77 10Q61 29 29 25Z',glove?'#09081465':'#e1817449')
+  draw('M41 -16Q53 -5 66 -5M39 9Q51 3 65 5',null,glove?'#aba2ae62':'#cf796b99',1.4)
+  if(glove)draw('M2 -20Q12 0 1 23L12 25Q23 2 14 -25Z','#171722',edge,1.65)
+  ctx.save()
+  ctx.translate(22,0);ctx.rotate(.72*(1-open)+.11)
+  ctx.scale(1,.67+.33*open)
+  draw('M-11 -11Q6 -25 7 -36L11 -52Q14 -60 20 -55Q24 -51 23 -39L24 -26Q24 -16 36 -8',
+   skin,skinInk,1.95)
+  draw('M10 -31Q18 -33 22 -29M14 -48L15 -52Q18 -55 20 -50L20 -45',null,'#cd786ca6',1.2)
+  if(glove){
+   draw('M-12 -10Q2 -20 7 -36Q17 -36 24 -32Q23 -18 36 -8L19 8L2 8',fabric)
+   draw('M-12 -10Q2 -20 7 -36Q17 -36 24 -32Q23 -18 36 -8',null,edge,2)
+   draw('M6 -30L22 -27M3 -13Q15 -7 14 4',null,'#b4aeb568',1.4)
+  }else draw('M-2 -11Q19 -16 28 5Q19 -9 -2 -11','#de907c66')
+  ctx.restore();ctx.restore()
+ }
  function paintLens(pose,z,cx,cy,lean,turn,dy){
   if(!active&&!pose?.fold)return
   if(overlay.width!==cv.width||overlay.height!==cv.height){
@@ -1316,6 +1403,14 @@ const {poseLens,paintLens,prepareLens}=(()=>{
   ctx.scale(z,z);ctx.rotate(lean);ctx.translate(-876,-1080)
   strap(camera,lift)
   forearm(l,camera);forearm(r,camera)
+  if(pose.shrug){
+   openPalm(l);openPalm(r)
+   for(const arm of [l,r])if(arm.long){
+    ctx.save();ctx.translate(arm.ex,arm.ey);ctx.rotate(arm.theta)
+    sleeve(arm,plates[arm.right?0:1].cloth);ctx.restore()
+   }
+   ctx.restore();return
+  }
   hand(l,camera,false);hand(r,camera,false)
   cameraBody(camera,lift)
   hand(l,camera,true);hand(r,camera,true)
@@ -2437,6 +2532,145 @@ const animateScenery=(()=>{
   }
  }
 })()
+// Composite all the character passes, including articulated hands, before
+// sampling the silhouette. Internal texture seams must never catch rim light.
+let lighting
+function sceneLighting(gl){
+ const program=gl.createProgram()
+ function compile(type,source){
+  const shader=gl.createShader(type)
+  gl.shaderSource(shader,'#version 300 es\n'+source);gl.compileShader(shader)
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
+  gl.attachShader(program,shader);gl.deleteShader(shader)
+ }
+ compile(gl.VERTEX_SHADER,`
+ out vec2 uv;
+ void main(){
+  uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+  gl_Position=vec4(uv*2.-1.,0.,1.);
+ }`)
+ compile(gl.FRAGMENT_SHADER,`
+ precision highp float;
+ in vec2 uv;
+ uniform sampler2D actor,hands;
+ uniform vec4 frame,setting;
+ uniform float strength;
+ out vec4 result;
+ vec4 sampleRig(vec2 p){
+  vec4 base=texture(actor,p);
+  if(setting.y<.5)return base;
+  vec4 top=texture(hands,vec2(p.x,1.-p.y));
+  return top+base*(1.-top.a);
+ }
+ // Measure unoccluded sky in two directions, at the width of an ink
+ // line and at the width of a lock of hair. No glow outside the artwork.
+ float wrapLight(vec2 dir){
+  vec2 d=dir*frame.xy;
+  return 1.-dot(vec3(sampleRig(uv+d).a,sampleRig(uv+3.8*d).a,
+                 sampleRig(uv+10.*d).a),vec3(.32,.43,.25));
+ }
+ void main(){
+  vec4 source=sampleRig(uv);
+  if(strength<=0.||source.a<.002){result=source;return;}
+  vec3 rgb=source.rgb/source.a;
+  vec2 q=(uv-frame.zw)/frame.xy;
+  float side=smoothstep(-210.,210.,q.x);
+  float foot=smoothstep(80.,970.,-q.y);
+  float hair=smoothstep(268.,425.,q.y);
+  float left=wrapLight(vec2(-1.9,1.35));
+  float right=wrapLight(vec2(1.9,1.85));
+  float sky=wrapLight(vec2(.18,2.35));
+  vec3 key,fill,ambient,gain;
+  float flicker=setting.z;
+  if(setting.x<.5){
+   // Desk lamp on the left, cool softbox and window on the right.
+   key=vec3(1.,.58,.31)*.54;
+   fill=vec3(.57,.75,1.)*.59;
+   ambient=mix(vec3(.058,.031,.048),vec3(.024,.04,.096),side);
+   gain=mix(vec3(.99,.902,.866),vec3(.882,.916,1.0),side);
+  }else if(setting.x<1.5){
+   // Lanterns, blue signs and reflected light from wet pavement.
+   key=vec3(1.,.32,.14)*(.81+.055*flicker*sin(2.*setting.w));
+   fill=vec3(.13,.68,1.)*(.92+.08*flicker*cos(2.8*setting.w));
+   ambient=mix(vec3(.112,.024,.059),vec3(.003,.066,.142),side);
+   ambient+=vec3(.01,.034,.073)*foot;
+   gain=mix(vec3(.97,.76,.758),vec3(.674,.811,1.),side);
+  }else{
+   // Open sky on the crown and blue bounce off the water.
+   key=vec3(.55,.87,1.)*.48;
+   fill=vec3(1.,.95,.76)*.55;
+   ambient=vec3(.028,.079,.119)+vec3(.033,.031,.012)*hair;
+   gain=vec3(.968,1.01,1.035);
+  }
+  float lightness=dot(rgb,vec3(.25,.61,.14));
+  vec3 hue=mix(key,fill,side);
+  vec3 lit=rgb*gain+ambient*(.94-.85*lightness);
+  vec3 rim=left*key*(1.-.60*side)+right*fill*(.4+.6*side);
+  rim+=sky*(.35+hair*.31)*hue;
+  lit+=rim*(1.-clamp(lit,0.,1.))*.81;
+  result=vec4(mix(rgb,min(vec3(1.),lit),strength)*source.a,source.a);
+ }`)
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ const original=gl.getParameter(gl.CURRENT_PROGRAM),loc=name=>gl.getUniformLocation(program,name)
+ const frame=loc('frame'),setting=loc('setting'),strength=loc('strength')
+ gl.useProgram(program)
+ function plate(name,unit){
+  const tex=gl.createTexture()
+  gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex)
+  gl.uniform1i(loc(name),unit)
+  for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+  return tex
+ }
+ const raw=plate('actor',10),hands=plate('hands',11)
+ const target=gl.createFramebuffer()
+ gl.bindFramebuffer(gl.FRAMEBUFFER,target)
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,raw,0)
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(original)
+ const overlay=$('#lensOverlay'),dynamic=$('#ambience')
+ let w=0,h=0,mix=0
+ function begin(){
+  mix=bg<3?val('relight')*.01:0
+  overlay.hidden=!!mix
+  if(!mix)return
+  if(cv.width!==w||cv.height!==h){
+   w=cv.width;h=cv.height
+   for(const [unit,tex] of [[10,raw],[11,hands]]){
+    gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex)
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+   }
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,target)
+ }
+ function present(amount=mix){
+  gl.useProgram(program);gl.disable(gl.BLEND)
+  gl.uniform1f(strength,amount)
+  gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3)
+  gl.enable(gl.BLEND);gl.useProgram(original)
+ }
+ function finish(hasHands,t){
+  if(!mix)return
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+  if(hasHands){
+   gl.activeTexture(gl.TEXTURE11)
+   gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,overlay)
+  }
+  const [z,x,y]=cam
+  gl.useProgram(program)
+  gl.uniform4f(frame,z/w,z/h,x/w,1-(y+845*z)/h)
+  gl.uniform4f(setting,bg,+hasHands,+dynamic.checked,t)
+  present()
+ }
+ function capture(ctx,width,height,background){
+  if(mix&&!background)present(0)
+  ctx.drawImage(cv,0,0,width,height)
+  if(mix&&!background)present()
+  if(!mix&&overlay.width)ctx.drawImage(overlay,0,0,width,height)
+ }
+ return {begin,finish,capture}
+}
 // Secondary animation in seconds and character space. Photographic gestures
 // own both hands until their return to rest. User framing is never changed.
 const waistPatch=surface(320,324)
@@ -2469,7 +2703,7 @@ function paintSilver(allowed){
 const accents=[false,false,false,false],weights=[0,0,0,0]
 const extraWeights=fn=>[16,20,24].map(i=>[i,i+1,i+2,i+3].map(fn))
 const idleLife={next:2,gesture:14,adjust:0,tilt:0,roll:0,x:0,y:0,u:0,v:0,yawn:0}
-const shooting={mode:'',p:0,hold:0,snap:false,smile:0,delay:0}
+const shooting={mode:'',p:0,shrug:0,hold:0,snap:false,smile:0,delay:0}
 const setAccent=(i,on)=>{
  accents[i]=on
  all('#accents button')[i].setAttribute('aria-pressed',on)
@@ -2490,20 +2724,20 @@ function setLensMode(mode){
 function endLens(immediate=false){
  setLensMode('')
  shooting.snap=false;shooting.smile=0;shooting.delay=0
- if(immediate){shooting.p=0;$('#finder').style.opacity=0}
+ if(immediate){shooting.shrug=shooting.p=0;$('#finder').style.opacity=0}
 }
 for(const b of all('#photography button'))b.onclick=()=>{
  if(!ready)return
  if(shooting.mode===b.id){endLens();return}
  if(!$('#torso').checked||!$('#head').checked){notifyStudio('请在参数中开启头部和身体');return}
- if(!$(night?'#gear':'#silverGear').checked){notifyStudio('请先在装扮中打开相机背带组');return}
- if(!shown(night?'nsCamera':'camera')){notifyStudio('请先在分层检查中开启相机');return}
+ if(b.id==='shoot'&&!$(night?'#gear':'#silverGear').checked){notifyStudio('请先在装扮中打开相机背带组');return}
+ if(b.id==='shoot'&&!shown(night?'nsCamera':'camera')){notifyStudio('请先在分层检查中开启相机');return}
  if(b.id==='shoot'&&$('#sound').checked)ensureSound()
  motion=-1;mark('#acts button',-1)
  endLens();setLensMode(b.id)
 }
 function idleStep(dt,t){
- const s=idleLife,free=$('#auto').checked&&motion<0&&!shooting.mode&&shooting.p===0
+ const s=idleLife,free=$('#auto').checked&&motion<0&&!shooting.mode&&!shooting.p&&!shooting.shrug
  const quiet=free&&!pointer&&!drag&&emotion===0&&phase===1&&!accents.some(Boolean)
  s.next-=dt
  if(s.next<=0){
@@ -2533,9 +2767,16 @@ function advancePerformance(dt,t){
   if(weights[i]<.0001)weights[i]=0
  })
  const s=shooting
- if((s.mode||s.p)&&(!$('#torso').checked||!$('#head').checked||!$(night?'#gear':'#silverGear').checked||!shown(night?'nsCamera':'camera')))endLens(true)
+ if((s.mode||s.p||s.shrug)&&(!$('#torso').checked||!$('#head').checked))endLens(true)
+ if((s.mode==='shoot'||s.p)&&(!$(night?'#gear':'#silverGear').checked||!shown(night?'nsCamera':'camera'))){
+  if(s.mode==='shoot')endLens(true)
+  else s.p=0
+ }
  const free=!hand&&!hipPose.l&&!hipPose.r&&actions[5]<.02
- const target=free&&s.mode?1:0
+ // Finish the previous hand pose before taking control of both elbows.
+ const raising=free&&s.mode==='shrug'&&!s.p
+ s.shrug=Math.max(0,Math.min(1,s.shrug+dt*(raising?1/.92:-1/.78)))
+ const target=free&&s.mode==='shoot'&&!s.shrug?1:0
  const speed=target?1/1.18:1/1.12
  s.p+=Math.sign(target-s.p)*Math.min(dt*speed,Math.abs(target-s.p))
  const progress=s.p
@@ -2690,8 +2931,7 @@ function captureFrame(dest=surface(cv.width,cv.height),background=true){
    }
   }
  }
- d.drawImage(cv,0,0,w,h)
- if($('#lensOverlay').width)d.drawImage($('#lensOverlay'),0,0,w,h)
+ lighting.capture(d,w,h,background)
  if(background&&bg<3){
   d.save();d.translate(w/2,h/2);d.scale(.8*w,.9*h)
   const edge=d.createRadialGradient(0,0,.4,0,0,1)
@@ -2795,7 +3035,7 @@ function renderPresets(){
   restore.onclick=()=>{
    endLens(true);resetHips();hand=0;motion=-1;mark('#acts button',motion)
    pickLook(p.night);displayLook()
-   for(const id of Object.keys(controls)){controls[id].value=p.params[id];controls[id].oninput()}
+   for(const id of Object.keys(controls)){controls[id].value=p.params[id]??controls[id].defaultValue;controls[id].oninput()}
    for(const box of presetBoxes())box.checked=p.boxes[box.id]??box.defaultChecked
    p.accents.forEach((v,i)=>setAccent(i,v))
    chooseScene(p.bg);assemble();selectFace(p.face);frame(p.view);setZoom(p.zoom)
@@ -2844,8 +3084,8 @@ function advance(dt){
  phase=Math.min(1,phase+dt*(emotion===to?1000/Number($('#duration').value):10))
  mix=smooth(phase)
  if(phase===1)from=to
- const push=!shooting.mode&&!shooting.p&&(motion===7||(motion!==6&&(emotion===1||accents[1]||idleLife.adjust>0)))
- const reach=advanceHips(dt,push&&$('#sleeve').checked&&$('#torso').checked,shooting.p>0)
+ const push=!shooting.mode&&!shooting.p&&!shooting.shrug&&(motion===7||(motion!==6&&(emotion===1||accents[1]||idleLife.adjust>0)))
+ const reach=advanceHips(dt,push&&$('#sleeve').checked&&$('#torso').checked,shooting.p>0||shooting.shrug>0)
  hand=Math.max(0,Math.min(1,hand+(reach?1:-1)*dt/Math.max(.52,+$('#duration').value*.0013)))
 }
 const body=surface(1752,2336)
@@ -2907,6 +3147,9 @@ function renderer(){
   q=neck+mat2(cos(a),sin(a),-sin(a),cos(a))*(q-neck)+pose.xy*vec2(9.,6.);
  }
  localPosition=q;
+ // The shoulders lift beneath the jaw. Keep the hold constant down
+ // to the elbow and blend back to the stationary waist at the zipper.
+ if(pass!=2)q.y-=pose.w*smoothstep(447.,568.,q.y)*(1.-smoothstep(886.,1030.,q.y));
  // Let the collar and shoulders expand slightly without scaling the skull or belt.
  if(pass!=2&&!(pass==1&&detail.w>0.)){
   float rib=(1.-smoothstep(0.,340.,abs(q.y-620.)))*smoothstep(25.,166.,abs(q.x-876.));
@@ -3236,6 +3479,14 @@ function tick(time){
  const {aim,smirk,press}=advancePerformance(dt,t)
  const e=poses[from].map((v,i)=>lerp(v,poses[to][i],expressionEase(i)))
  const blendFace=applyPerformance(e,aim,smirk,t)
+ const shrug=shooting.shrug,beat=ramp((shrug-.15)/.56)
+ const rise=beat*(23+1.6*Math.sin(t*2.1))+10*Math.sin(Math.PI*beat)
+ e[7]+=beat*6.5
+ // The neutral expression supplies the sigh. Manual faces take priority.
+ const neutral=lerp(+(from===0),+(to===0),mix)*beat
+ e[0]-=.42*neutral;e[1]-=.34*neutral;e[2]+=.26*neutral
+ e[3]-=.43*neutral;e[8]+=.44*neutral;e[9]-=.48*neutral
+ e[6]+=.17*neutral*Math.sin(Math.PI*beat)
  // A restrained smile echoes the reference while keeping manual emotions.
  if(night&&from===0&&to===0){
   const hold=smooth(hipPose.l),lift=smooth(hipPose.fist)*hold
@@ -3287,13 +3538,14 @@ function tick(time){
  const angles=stretchPose(stretchTime,stretch,[0,Math.min(23,val('right')+dance),elbow,wrist,-Math.min(23,val('left')+dance),-elbow,-wrist])
  for(let i=1;i<=3;i++)angles[i]*=relax
  const hips=hipJoints(angles,coat)
- const shotPose=poseLens(angles,coat,shooting.p,angle,Math.tanh(ax),Math.tanh(ay),press)
+ const shotPose=shrug?poseShrug(angles,coat,shrug,t):poseLens(angles,coat,shooting.p,angle,Math.tanh(ax),Math.tanh(ay),press)
  stepFabric(dt,t,lean,lift,auto,stretch,reach)
  const lids=1-blink
+ lighting.begin()
  draw(angles,
  [2*z/w,2*z/h,2*(cx-876*z)/w-1,2*cy/h-1],
  [lean,val('turn')+ax*4,breath,-lift*65],
- [Math.tanh(ax),Math.tanh(ay),angle,0],
+ [Math.tanh(ax),Math.tanh(ay),angle,rise],
  [blink,m,coat,reach],
  [e[0]*lids*val('eyeR')*.01,e[1]*lids*val('eyeL')*.01,
   eyeX+(val('lookX')*.01+pan*.54)*(1-busy)+e[8]*(1-.62*Math.abs(eyeX)),
@@ -3302,13 +3554,14 @@ function tick(time){
  [+$('#head').checked,+$('#torso').checked,+shown('lip'),+night],springs.slice(0,4),springs.slice(4),armPose(reach,coat,angle,Math.tanh(ax),Math.tanh(ay),night),...hips,
  [10,11,12,13].map(blendFace),[blendFace(15),blendFace(14),t,shotPose?.fold||0],
  ...extraWeights(blendFace),[shotPose?.lift||0,springs[4]*.32,springs[5]*.38,shotPose?.l.clear||0])
- paintLens(shotPose,z,cx,cy,lean,val('turn')+ax*4,breath-lift*65)
+ paintLens(shotPose,z,cx,cy,lean,val('turn')+ax*4,breath-lift*65-rise)
+ lighting.finish(!!shotPose?.fold&&$('#torso').checked,t)
  finishPerformance(time)
  requestAnimationFrame(tick)
 }
 Promise.all(imgs.map(i=>i?.decode())).then(()=>{
 
- prepare();draw=renderer()
+ prepare();draw=renderer();lighting=sceneLighting(gl)
  renderThumbnails()
  ready=true;selectFace(emotion);$('#status').classList.add('ready')
  since=last=performance.now()/1000
@@ -3326,7 +3579,7 @@ const symbols={
  undo:'M3 10a9 9 0 1 1 1.6 8M3 4v6h6',
  camera:'M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
  expand:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',contract:'M8 4v5H3m18 0h-5V4m0 16v-5h5M3 15h5v5',
- focus:'M12 2v5m0 10v5M2 12h5m10 0h5M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z',
+ shrug:'M9 7a3 3 0 1 0 6 0 3 3 0 0 0-6 0ZM8 21v-8l-3 4-3-6m-1 0h3m12 10v-8l3 4 3-6m-2 0h3M8 13q4 2 8 0',
  full:'M6 3H4v4m14-4h2v4M6 21H4v-4m14 4h2v-4M14 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM8.5 13v-1q0-2 2-2h3q2 0 2 2v1m-5-1v7m3-7v7',
  half:'M7 3H3v4m14-4h4v4M7 21H3v-4m14 4h4v-4M15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6.8 18q.3-4 5.2-4t5.2 4',
  closeup:'M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5M9 10v1m6-1v1m-5 4q2 1.6 4 0',
