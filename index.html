@@ -219,7 +219,73 @@ body.focus{display:block}
  .focus .camera:not(:hover,:focus-within){opacity:.78}
 }
 @media(max-width:379px){#help{display:none}#acts button:nth-child(n+7){font-size:11px}#acts svg{width:14px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}</style>
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body.silver{--accent:#a4dafa;--lavender:#afddfa}
+.silver #grid button.on .portrait,.silver #outfits button.on .portrait{background:linear-gradient(155deg,#93ccee,#496e92)}
+.silver #acts .on,.silver #acts .on:hover{background:#273c51;border-color:#a4dafa89;color:var(--lavender)}
+.exports{position:relative;display:flex;gap:1px}
+.exports #shot{border-radius:9px 0 0 9px;padding-right:11px}
+#exportMore{color:#201938;background:var(--accent);width:28px;padding:0;border-radius:0 9px 9px 0}
+#exportMore svg{width:15px}
+#exportMore:hover,#shot:hover{background:color-mix(in srgb,var(--accent) 74%,white)}
+#exportList{right:0;top:calc(100% + 7px)}
+#exportList button{width:100%;justify-content:start;padding-right:20px}
+#lensOverlay,#finder,#flash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#finder,#flash{opacity:0;z-index:1}
+#flash{background:white}
+#finder i{--edge:linear-gradient(#fff,#fff);background:
+ var(--edge) left top,var(--edge) right top,var(--edge) left bottom,var(--edge) right bottom,
+ var(--edge) left top,var(--edge) right top,var(--edge) left bottom,var(--edge) right bottom;
+ background-repeat:no-repeat;background-size:32px 2px,32px 2px,32px 2px,32px 2px,2px 32px,2px 32px,2px 32px,2px 32px;
+ position:absolute;inset:6% 6% max(13%,86px);opacity:.73;filter:drop-shadow(0 1px 2px #0007)}
+#proof,#recStop,#notice{position:absolute;z-index:2;top:24px;box-shadow:0 6px 26px #100e2544}
+#proof{right:26px;padding:0;width:auto;height:auto;overflow:hidden;border-radius:2px;transform:rotate(5deg);transition:transform .25s ease}
+#proof canvas{width:clamp(65px,8vw,124px);max-height:18vh;object-fit:contain}
+#proof:hover{transform:rotate(0) scale(1.06)}
+#recStop{left:24px;background:#181825d9;color:white;font-size:12px}
+#recStop i{width:9px;height:9px;background:#ff6f88;border-radius:2px}
+#notice{left:50%;transform:translateX(-50%);background:#181825df;padding:9px 14px;border-radius:9px;font-size:13px;text-align:center;color:white}
+#print canvas{display:block;max-width:min(72vw,820px);max-height:68vh;margin:auto}
+#savePrint{margin-top:15px;width:100%;background:var(--accent);color:#201938;font-weight:600}
+#mixFace{margin:0 auto 0 9px}
+#mixFace[aria-expanded=true],#mixFace.active{color:var(--lavender)}
+#mixFace svg{transform:none}
+#accents,#photography{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#accents{margin-bottom:12px}
+#accents button,#photography button{height:32px;border:1px solid var(--line);color:#d7d8e6;font-size:12px;padding:0 3px;gap:5px}
+#photography{margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#photography button{color:var(--lavender);height:clamp(34px,4.6vh,44px);background:color-mix(in srgb,var(--accent) 7%,var(--bg));border-color:color-mix(in srgb,var(--accent) 24%,var(--bg))}
+#photography button:hover{background:color-mix(in srgb,var(--accent) 16%,var(--bg))}
+#photography button[aria-pressed=true],#accents button[aria-pressed=true]{background:var(--accent);color:#201938;border-color:transparent}
+#photography svg{width:16px}
+#backdrop label:has(#ambience){margin-top:6px}
+#presets>div{display:flex;justify-content:space-between}
+#presets button{font-size:12px;color:var(--lavender)}
+#presets button+button svg{width:14px;color:var(--muted)}
+.silver #swatches button[aria-pressed=true]{background:#273c51;border-color:#a4dafa89;color:var(--lavender)}
+#fine section:has(#presets:empty) .sectionTitle{margin-bottom:0}
+.focus .camera{transition:opacity .25s}
+.focus.clean .camera,.focus.clean #proof{opacity:0;pointer-events:none}
+#grid{min-height:calc(clamp(84px,11vh,112px)*2 + 9px);align-content:start}
+@media(min-width:761px) and (max-height:920px){
+ #play section{padding:clamp(13px,2vh,18px) 0}
+ #play .sectionTitle{margin-bottom:clamp(9px,1.4vh,13px)}
+ #grid{min-height:calc(clamp(73px,10.3vh,95px)*2 + 9px)}
+ #grid button{height:clamp(73px,10.3vh,95px)}
+ #grid,#acts,#photography{row-gap:8px}
+ #photography{margin-top:8px}
+}
+@media(max-width:760px){
+ #grid{min-height:calc(clamp(73px,20vw,95px)*2 + 7px)}
+ .exports #shot{width:29px;padding:0;margin:0}
+ #exportMore{height:32px;width:22px}
+ #proof{right:15px;top:15px}
+ #proof canvas{width:58px;max-height:11vh}
+ #finder i{inset:6% 6% 16%}
+ #notice{min-width:220px;top:10px}
+ #photography{margin-top:7px}
+}
+@media(max-width:359px){.brand svg{display:none}}</style>
 <body>
 <header>
  <div class="brand" aria-label="Colafax Studio">
@@ -236,12 +302,25 @@ body.focus{display:block}
  <div class="meter"><i></i><small id="fps">— FPS</small></div>
  <button id="help" aria-label="快捷键与操作" title="快捷键与操作"><i data-icon="keyboard"></i></button>
  <button id="reset" title="重置动作、服饰和参数" aria-label="重置"><i data-icon="undo"></i><span>重置</span></button>
- <button id="shot" aria-label="透明快照" title="保存透明背景 PNG"><i data-icon="camera"></i><span>透明快照</span></button>
+ <div class="exports">
+  <button id="shot" aria-label="透明快照" title="保存透明背景 PNG"><i data-icon="save"></i><span>透明快照</span></button>
+  <button id="exportMore" aria-label="导出选项" aria-expanded="false" aria-controls="exportList"><i data-icon="down"></i></button>
+  <div id="exportList" class="popover" hidden>
+   <button id="saveScene"><i data-icon="photo"></i>带背景 PNG</button>
+   <button id="record"><i data-icon="video"></i><span>录制 WebM</span></button>
+  </div>
+ </div>
 </header>
 <main>
  <article aria-label="立绘预览">
-  <div id="plates" aria-hidden="true"></div><div id="contact" aria-hidden="true" hidden></div>
+  <div id="plates" aria-hidden="true"></div><canvas id="atmosphere" aria-hidden="true"></canvas>
+  <div id="contact" aria-hidden="true" hidden></div>
   <canvas id="stage" aria-label="拖动平移，滚轮缩放"></canvas>
+  <canvas id="lensOverlay" aria-hidden="true"></canvas>
+  <div id="finder" aria-hidden="true"><i></i></div><div id="flash" aria-hidden="true"></div>
+  <button id="recStop" hidden><i></i><span>停止录制</span></button>
+  <button id="proof" aria-label="查看拍立得" hidden><canvas></canvas></button>
+  <output id="notice" hidden></output>
   <div id="status" role="status">加载中…</div>
   <nav class="camera" aria-label="镜头">
    <div id="views">
@@ -269,23 +348,34 @@ body.focus{display:block}
   <div class="pane" id="play">
    <section>
     <div class="sectionTitle"><h2>表情</h2>
+     <button id="mixFace" aria-expanded="false" aria-controls="accents"><i data-icon="layers"></i><span>叠加</span></button>
      <div class="pagination">
       <button id="prevFace" title="上一页表情" aria-label="上一页表情"><i data-icon="left"></i></button>
-      <span id="pages" aria-live="polite">1 / 2</span>
+      <span id="pages" aria-live="polite">1 / 4</span>
       <button id="nextFace" title="下一页表情" aria-label="下一页表情"><i data-icon="right"></i></button>
      </div>
+    </div>
+    <div id="accents" hidden>
+     <button aria-pressed="false">脸红</button><button aria-pressed="false">扶镜</button>
+     <button aria-pressed="false">泪光</button><button aria-pressed="false">哈欠</button>
     </div>
     <div id="grid"></div>
    </section>
    <section>
     <div class="sectionTitle"><h2>动作</h2><button id="stop" hidden><i data-icon="stop"></i>停止</button></div>
     <div id="acts"></div>
+    <div id="photography">
+     <button id="aim" aria-pressed="false"><i data-icon="focus"></i>举相机</button>
+     <button id="shoot" aria-pressed="false" title="单眼取景并拍照 (P)"><i data-icon="camera"></i>拍照</button>
+     <button id="review" aria-pressed="false"><i data-icon="photo"></i>看照片</button>
+    </div>
    </section>
    <section id="background">
     <div class="sectionTitle"><h2>场景</h2><button id="bg" aria-expanded="false" aria-controls="backdrop"><span>更多</span><i data-icon="down"></i></button></div>
     <div id="locations"></div>
     <div id="backdrop" class="popover" hidden>
      <div id="swatches"></div>
+     <label>场景动态<input id="ambience" type="checkbox" checked></label>
     </div>
    </section>
   </div>
@@ -312,8 +402,11 @@ body.focus{display:block}
      <label>自动待机<input id="auto" type="checkbox" checked></label><label>自动眨眼<input id="blink" type="checkbox" checked></label>
      <label>发束物理<input id="gravity" type="checkbox" checked></label><label>呼吸<input id="breathe" type="checkbox" checked></label>
      <label>持续说话<input id="talk" type="checkbox"></label>
+     <label title="仅在本机根据音量控制嘴巴开合，视频导出不含声音">麦克风口型<input id="mic" type="checkbox"></label>
+     <label>快门音效<input id="sound" type="checkbox" checked></label>
     </div>
    </section>
+   <section><div class="sectionTitle"><h2>我的预设</h2><button id="savePreset"><i data-icon="plus"></i>保存当前</button></div><div id="presets"></div></section>
    <div id="params"></div>
    <section><h3>部件与调试</h3><div class="switches">
     <label>高清头部<input type="checkbox" checked id="head"></label><label>身体与服装<input type="checkbox" checked id="torso"></label>
@@ -322,12 +415,16 @@ body.focus{display:block}
   </div>
  </aside>
 </main>
+<dialog id="print"><div class="row"><b>拍立得</b><button aria-label="关闭拍立得"><i data-icon="x"></i></button></div>
+ <canvas></canvas><button id="savePrint"><i data-icon="save"></i>保存照片</button></dialog>
 <dialog id="reference"><div class="row"><b id="refName"></b><button id="close" aria-label="关闭设定图"><i data-icon="x"></i></button></div><img alt="角色设定图"></dialog>
 <dialog id="guide">
  <div class="row"><b>快捷键与操作</b><button aria-label="关闭帮助"><i data-icon="x"></i></button></div>
  <dl>
   <div><dt>第一页表情</dt><dd><kbd>1 – 8</kbd></dd></div>
   <div><dt>第二页表情</dt><dd><kbd>Shift</kbd> + <kbd>1 – 8</kbd></dd></div>
+  <div><dt>上一种 / 下一种表情</dt><dd><kbd>[</kbd>　<kbd>]</kbd></dd></div>
+  <div><dt>举机拍照</dt><dd><kbd>P</kbd></dd></div>
   <div><dt>专注模式</dt><dd><kbd>F</kbd></dd></div>
   <div><dt>退出专注模式</dt><dd><kbd>Esc</kbd></dd></div>
   <div><dt>调整构图</dt><dd>拖动画面，滚轮缩放</dd></div>
@@ -423,6 +520,7 @@ let motion=-1,start=0
 function buttons(id,list,fn){list.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed','false');b.onclick=()=>fn(i);$(id).append(b)})}
 buttons('#grid',['日常','推眼镜','无语','得意','黑脸','惊讶','害羞','开心','眨单眼','睡眠','挑眉','星星眼','委屈','气鼓鼓','大笑','慌张'],i=>selectFace(i))
 buttons('#acts',['点头','摇头','说话','微风','弹跳','舒展双臂','双手叉腰','叉腰推眼镜','单手叉腰'],i=>{
+ endLens()
  motion=motion===i?-1:i;start=performance.now()/1000;mark('#acts button',motion)
 })
 // Bind positions in the 1752 x 2336 plate, +Y down. Each outfit has a
@@ -554,9 +652,9 @@ function prepareCuffs(overlay){
  c.drawImage(overlay,980-460,700-478,278,262,340,0,278,262)
  c.drawImage(overlay,470-460,1080-478,216,144,340,300,216,144)
 }
-function advanceHips(dt,push){
+function advanceHips(dt,push,handsBusy=false){
  const step=(v,on,s)=>Math.max(0,Math.min(1,v+(on?1:-1)*dt/s))
- const both=night&&motion===6,one=night&&(motion===7||motion===8)
+ const both=night&&!handsBusy&&motion===6,one=night&&!handsBusy&&(motion===7||motion===8)
  hipPose.l=step(hipPose.l,one||both,.59)
  hipPose.r=step(hipPose.r,both&&hand===0,.62)
  hipPose.fist=step(hipPose.fist,one&&motion===7,.25)
@@ -679,6 +777,397 @@ const hipShader=`
   return outArt;
  }
 `
+// Lift the rangefinder from its belt clip. The upper arms and chains stay on
+// the skinned mesh. Everything in front of the portrait shares the same grip
+// frame, including both wrist targets, the strap ends and the shutter finger.
+const lensShader=`
+ vec4 lensUpper(vec2 at){
+  bool r=at.x<876.;
+  // The support elbow comes forward, foreshortening just the upper arm.
+  // Match the corrected pivot in solve() rather than elongating the wrist.
+  if(!r){
+   float s=parts.w>.5?mix(68.,104.,fx.z):mix(68.,22.,fx.z);
+   float h=parts.w>.5?mix(854.,894.,fx.z):mix(833.,854.,fx.z);
+   s*=smoothstep(.60,1.,detail.w);
+   at.y+=s*smoothstep(660.,h-s,at.y);
+  }
+  vec4 ink=texture(garment,at/vec2(1752.,2336.));
+  if(parts.w>.5)return hipUpper(at,ink,r);
+  vec2 e=r?mix(vec2(657,833),vec2(645,845),fx.z):mix(vec2(1091,833),vec2(1127,854),fx.z);
+  vec2 w=r?mix(vec2(558,1134),vec2(560,1168),fx.z):mix(vec2(1189,1134),vec2(1192,1168),fx.z);
+  float cap=mix(35.,56.,fx.z);
+  float d=dot(at-e,normalize(w-e));
+  return ink*(1.-smoothstep(cap-1.,cap+1.,length(at-e))*smoothstep(-32.,0.,d));
+ }
+`
+
+const {poseLens,paintLens}=(()=>{
+ const rad=Math.PI/180
+ const overlay=document.getElementById('lensOverlay')
+ const ctx=overlay.getContext('2d')
+ const between=(p,a,b)=>ramp((p-a)/(b-a))
+ function local(camera,x,y){
+  const c=Math.cos(camera.a),s=Math.sin(camera.a)
+  return [camera.x+camera.scale*(x*c-y*s*camera.sy),
+          camera.y+camera.scale*(x*s+y*c*camera.sy)]
+ }
+ function poseLens(angles,coat,p,angle,headX,headY,press=0,review=0){
+  if(!(p>0))return null
+  const bind=armBind(coat,night)
+  const lock=between(p,0,.095),fold=between(p,.095,.99)
+  const lift=between(p,.295,.37)
+  // Ease the last part into the eye. At p=.6 the separate review action
+  // stops here, leaving the display tilted up at chest height.
+  const up=1-(1-between(p,.35,1))**1.72
+  const check=review*between(p,.38,.57),aim=between(p,.69,1)
+  const [tx,ty]=headPoint(779,384,[headX,headY,angle])
+  const camera={
+   x:lerp(716,876,between(p,.34,.66))+(tx-876)*aim+14*check,
+   y:lerp(1090,ty,up)+11*check+press*2,
+   a:.18*(1-between(p,.34,.74))+.54*angle*aim-.088*check-.045*Math.sin(up*Math.PI),
+   scale:1+.37*between(p,.34,.91),sy:1-.23*check,check,press
+  }
+  function solve(right){
+   const i=right?1:4,side=right?-1:1
+   const shoulder=bind[i]
+   const e=!right&&night&&coat?[1110,894]:bind[i+1],w=bind[i+2]
+   const reach=between(p,right?.095:.21,right?.34:.59)
+   const close=between(p,right?.115:.235,right?.325:.585)
+   const roll=between(p,right?.285:.32,1)
+   const opening=right?5:12
+   const wide=coat&&!night&&!right?36:night&&coat&&!right?50:43
+   angles[i]=lerp(angles[i],-side*(opening*reach+(wide-opening)*roll),lock)
+   angles[i+1]*=1-lock;angles[i+2]*=1-lock
+   const a=angles[i]*rad,c=Math.cos(a),s=Math.sin(a)
+   const shorten=right?0:(coat?(night?104:22):68)*between(fold,.60,1)
+   const ex=shoulder[0]+(e[0]-shoulder[0])*c-(e[1]-shorten-shoulder[1])*s
+   const ey=shoulder[1]+(e[1]-shorten-shoulder[1])*c+(e[0]-shoulder[0])*s
+   const long=!!coat&&(right||!night)
+   const glove=night&&shown(right?'gloveR':'gloveL')
+   const grip=right?(long?[-98,48]:[-96,34]):glove?[101,52]:long?[94,57]:[92,44]
+   const [x,y]=local(camera,...grip)
+   const start=Math.atan2(w[1]-e[1],w[0]-e[0])+a
+   const len0=Math.hypot(w[0]-e[0],w[1]-e[1])
+   const len=lerp(len0,Math.hypot(x-ex,y-ey),reach)
+   // On the support side the wrist crosses the negative X axis during
+   // acquisition. Unwrap atan2 before blending to avoid a one-frame jump.
+   const end=Math.atan2(y-ey,x-ex)
+   const theta=lerp(start,!right&&end<0?end+2*Math.PI:end,reach)
+   // The support arm swings in a little later. The wrists lock to the
+   // actual grip before the camera rises above the chest, in either outfit.
+   return {right,e,w,ex,ey,grip,len,theta,long,glove,
+    wx:ex+len*Math.cos(theta),wy:ey+len*Math.sin(theta),
+    palm:camera.a-side*3.07*(1-close),grasp:between(close,.015,.18)}
+  }
+  return {fold,lift,camera,r:solve(true),l:solve(false)}
+ }
+
+ // Build in the native 1752 x 2336 coordinates. Caching the unassociated
+ // pieces avoids halos between the finder, lugs, ring and camera body.
+ let plate,plateKey,active=false
+ function cameraArt(){
+  const pieces=layers.filter(l=>night?l.layer==='nightCamera':l.id==='camera')
+  const key=+night+':'+pieces.map(l=>+l.visible).join('')
+  if(key!==plateKey){
+   plateKey=key
+   plate=surface(190,170)
+   const c=plate.getContext('2d')
+   c.globalCompositeOperation='lighter'
+   for(const l of pieces)if(l.visible)c.drawImage(attachment(l.id),l.x-621,l.y-1005)
+  }
+  return plate
+ }
+ function linear(x,y,u,v,...colors){
+  const g=ctx.createLinearGradient(x,y,u,v)
+  colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col))
+  return g
+ }
+ function draw(d,fill,line,width=1){
+  const path=new Path2D(d)
+  if(fill){ctx.fillStyle=fill;ctx.fill(path)}
+  if(line){ctx.strokeStyle=line;ctx.lineWidth=width;ctx.stroke(path)}
+ }
+ function strap(camera,lift){
+  if(!lift)return
+  const [x,y]=local(camera,64,-24),[u,v]=local(camera,-68,-26)
+  const t=between(1090-camera.y,0,690)
+  // Both ends have slack. Once the camera is lifted the lowest point of
+  // the loop stays below the hands, with the same anchor on the existing web.
+  const [ax,ay]=night?[874,862]:$('#coat').checked?[844,958]:[820,963]
+  const [bx,by]=night?[722,918]:[721,925]
+  const path='M'+ax+' '+ay+' C'+(ax-31)+' '+(ay+69)+','+(x+54)+' '+(y+103+t*330)+','+x+' '+y
+  const back='M'+bx+' '+by+' C681 1010 '+(u-78)+' '+(v+80+t*330)+' '+u+' '+v
+  ctx.save()
+  ctx.lineCap='butt'
+  ctx.globalAlpha=lift
+  draw(back,null,'#0a0a13',19)
+  draw(back,null,'#272935',15)
+  draw(back,null,'#50505e',1)
+  ctx.save()
+  ctx.translate(bx,by);ctx.rotate(.37)
+  draw('M-11 -4H11V6H-11Z','#21212a','#15151c',1.6)
+  draw('M-10 1H10',null,'#aaabb3',2.5)
+  ctx.restore()
+  draw(path,null,'#0b0b11',25)
+  draw(path,null,linear(x,y,ax,ay,night?'#39362c':'#323032','#17181e','#393a35'),21)
+  draw(path,null,'#9b9d912f',14)
+  ctx.restore()
+ }
+ function cameraBody(camera,lift){
+  if(!lift)return
+  ctx.save()
+  ctx.globalAlpha=lift
+  ctx.translate(camera.x,camera.y);ctx.rotate(camera.a)
+  ctx.scale(camera.scale,camera.scale)
+  ctx.scale(1,camera.sy)
+  if(camera.check){
+   // A little lower plate is visible as the photographer tilts the back
+   // display towards the eyes. The hand contacts tilt with the body.
+   ctx.save()
+   ctx.translate(0,44)
+   ctx.scale(1,camera.check)
+   draw('M-68 -7H67L58 14Q57 16 52 16H-57Q-61 16 -62 13Z',
+    linear(0,-4,0,16,'#98989a','#4a4a52','#242531'),'#18131e',1.7)
+   draw('M-45 5H39M-41 9H-8',null,'#c4c5cc66',.7)
+   ctx.restore()
+  }
+  // The source cutouts include a few pixels of the strap that led upwards
+  // when worn. The lifted camera hangs from the side lugs instead.
+  ctx.save();ctx.beginPath();ctx.rect(-90,-50,180,115);ctx.clip()
+  ctx.rotate(-.18)
+  ctx.drawImage(cameraArt(),-95,-85)
+  ctx.restore()
+  if(!night||shown('nsFinder')){
+   const metal=linear(-29,-48,-16,-43,'#37353c','#fafafa','#66666a')
+   draw('M-35 -43L-34 -48Q-25 -50 -20 -48V-44Z',metal,'#19161e',.86)
+   draw('M-37 -43L-18 -44L-16 -47L46 -48L49 -46H58',
+    null,'#25232ab3',1)
+   draw('M18 -44L41 -44L41 -28L18 -28Z','#14232c45','#17151ce5',1)
+   draw('M20 -42L37 -42L32 -38L20 -34Z','#dbffff2e')
+   draw('M-52 45Q-20 45 3 46L48 46',null,'#161820cc',1.3)
+  }
+  // Preserve the original camera artwork. Its lens is only about 52 source
+  // pixels wide, so draw the glass edges and moving reflection at stage DPI.
+  if(!night||shown('nsLens')){
+   ctx.translate(night?-21:-20,night?5:3)
+   ctx.scale(night?.84:.90,night?.93:1)
+   const rim=linear(-12,-28,14,28,'#fffffd','#949297','#f4eee7','#727281')
+   function ring(r,color,width){
+    ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2)
+    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()
+   }
+   ring(31,'#171821c2',1.15)
+   ring(29.4,rim,1.9);ring(27.6,'#191921b8',.7)
+   ring(18.3,'#100f1ae0',1)
+   const focus=1-.15*camera.press
+   ring(15.8*focus,'#7490a879',.76)
+   const glass=ctx.createRadialGradient(-1,-11,1,0,0,18)
+   glass.addColorStop(0,'#6be2fd48');glass.addColorStop(.5,'#19385246')
+   glass.addColorStop(1,'#04081b92')
+   ctx.fillStyle=glass;ctx.beginPath();ctx.arc(0,0,17.7,0,Math.PI*2);ctx.fill()
+   ctx.save();ctx.rotate(camera.a+camera.check*.35)
+   draw('M-6 -7Q-2 -12 5 -8L-1 -4L-4 0Z','#d9ffffae')
+   draw('M4 10Q9 7 12 1Q11 9 4 10','#e6daff82')
+   ctx.restore()
+   for(let i=0;i<18;i++){
+    ctx.rotate(Math.PI/9)
+    ctx.fillStyle=i%3?'#999ba078':'#ffffffa8'
+    ctx.fillRect(-.3,23,.6,i%3?1.5:2.5)
+   }
+  }
+  ctx.restore()
+ }
+
+ // Project only the forearm segment. Use the real asymmetric cuffs, piping
+ // and gauntlet, and keep the resting fingers out of the projected texture.
+ function forearm(arm){
+  const {right,e,w,ex,ey,len,theta,long,grasp}=arm
+  // Sample below the sleeve pocket, which belongs on the upper arm only.
+  const offset=long?grasp*(right?54:103):0
+  const sx=e[0]+(w[0]-e[0])*offset/(w[1]-e[1]),sy=e[1]+offset
+  const dir=Math.atan2(w[1]-sy,w[0]-sx)
+  const len0=Math.hypot(w[0]-sx,w[1]-sy)
+  const radius=long?(night?63:56):35
+  const short=night&&!right
+  ctx.save()
+  ctx.translate(ex,ey)
+  ctx.rotate(theta)
+  ctx.beginPath()
+  ctx.arc(0,0,radius,Math.PI/2,1.5*Math.PI)
+  ctx.bezierCurveTo(32,-radius,29,-95,71,-95)
+  ctx.lineTo(len+180,-95);ctx.lineTo(len+180,95);ctx.lineTo(71,95)
+  ctx.bezierCurveTo(29,95,32,radius,0,radius)
+  ctx.closePath();ctx.clip()
+  if(!long&&grasp===1){
+   // A round cap under the palm lets the wrist rotate through a right
+   // angle without revealing a square cutoff on the inside of the bend.
+   ctx.beginPath();ctx.moveTo(-60,-80);ctx.lineTo(len-52,-80)
+   ctx.lineTo(len-13,-21);ctx.arc(len-13,0,21,-Math.PI/2,Math.PI/2)
+   ctx.lineTo(len-52,80);ctx.lineTo(-60,80);ctx.clip()
+  }
+  const gauntlet=short&&arm.glove&&shown('gauntletL')&&grasp===1
+  if(gauntlet){
+   ctx.beginPath()
+   ctx.moveTo(-52,-58);ctx.lineTo(-6,-34)
+   ctx.bezierCurveTo(len*.31,-36,len*.48,-9,len*.83,-11)
+   ctx.lineTo(len+20,-16);ctx.lineTo(len+20,20)
+   ctx.bezierCurveTo(len*.59,11,len*.38,49,len*.08,39)
+   ctx.lineTo(-52,29);ctx.closePath();ctx.clip()
+  }
+  ctx.save()
+  ctx.scale(len/len0,1);ctx.rotate(-dir);ctx.translate(-sx,-sy)
+  const bounds=right?[420,770,354,580]:[980,770,306,580]
+  function ink(){
+   if(short)ctx.drawImage(hipPlate,0,70,306,580,...bounds)
+   else ctx.drawImage(sleeves,...bounds,...bounds)
+  }
+  if(grasp){
+   ctx.save()
+   if(long){
+   const h=night?1190:1165
+    const k=(right?1:-1)*.296
+    ctx.beginPath();ctx.moveTo(w[0]-160,760);ctx.lineTo(w[0]+160,760)
+    ctx.lineTo(w[0]+160,h+160*k);ctx.lineTo(w[0]-160,h-160*k);ctx.clip()
+   }else{
+    ctx.beginPath();ctx.rect(w[0]-180,740,360,w[1]-734);ctx.clip()
+   }
+   ink();ctx.restore()
+  }
+  if(grasp<1){
+   if(grasp){
+    // Shorten the projected resting hand into the wrist. Avoid a dissolve
+    // between two pairs of fingers when the palm turns over.
+    ctx.translate(...w);ctx.rotate(dir);ctx.scale(1-grasp,.98)
+    ctx.rotate(-dir);ctx.translate(-w[0],-w[1])
+    ctx.beginPath();ctx.rect(w[0]-155,w[1]-5,310,200);ctx.clip()
+   }
+   ink()
+  }
+  ctx.restore()
+  if(gauntlet){
+   // The long glove follows the taper of the lower arm. Shift its
+   // highlight around the radius and gather the material at the wrist.
+   ctx.save();ctx.scale(len/300,1)
+   draw('M-65 -52H311V58H-65Z',
+    linear(0,-34,0,42,'#13111d60','#c8a8a01f','#14111c35','#110e16b8'))
+   draw('M21 -12Q86 -27 180 -2Q116 -11 78 -6Q52 -11 21 -12Z','#b49b9d28')
+   draw('M-2 -33C95 -37 140 -8 249 -10L300 -14M300 17C177 11 114 46 36 37',
+    null,'#12111be0',2.4)
+   draw('M257 -14Q245 5 268 22Q240 10 257 -14M269 -12Q262 5 281 19Q253 10 269 -12',
+    '#171420bb')
+   draw('M253 -6Q250 10 263 17M269 -11Q267 -7 269 -3',null,'#76616682',1.3)
+   ctx.restore()
+  }
+  const outline=between(Math.abs(theta-Math.PI/2),1.17,2.33)
+  if(outline){
+   ctx.globalAlpha=outline
+   const cap=ctx.createLinearGradient(-radius,0,0,0)
+   cap.addColorStop(0,long||arm.glove?'#181627':'#67363d');cap.addColorStop(.92,'rgba(23,14,26,0)')
+   ctx.beginPath();ctx.arc(0,0,radius,Math.PI/2,1.5*Math.PI)
+   ctx.strokeStyle=cap;ctx.lineWidth=4;ctx.stroke()
+  }
+  ctx.restore()
+ }
+
+ // Original cel-shaded grip paths. The index has its own hinge so pressing
+ // the release doesn't move the knuckles or the other three fingertips.
+ const skinInk='#54232b',edge='#100f19'
+ function hand(arm,camera,front){
+  if(!arm.grasp)return
+  const {glove,right,grip,wx,wy,palm,grasp}=arm
+  ctx.save()
+  ctx.translate(wx,wy);ctx.rotate(palm)
+  ctx.scale(camera.scale,camera.scale*camera.sy*(.25+.75*grasp))
+  ctx.translate(-grip[0],-grip[1])
+  if(!right)ctx.scale(-1,1)
+  const skin=linear(-113,0,-66,19,'#f4c1ae','#ffecdc','#fff5e5','#f2c1ae')
+  const leather=linear(-119,33,-69,8,'#18161f','#343139','#4b4546','#26232c')
+  const rim=glove?edge:skinInk
+  if(!front){
+   draw('M-100 2Q-96 -20 -79 -26L-60 -43Q-49 -45 -53 -35L-65 -10L-69 26L-89 35Z',
+    glove?leather:skin,rim,1.65)
+  }else{
+   // Meet the wrist on a diagonal. Keep the cuff's own outline over the
+   // palm heel and draw just the knuckles on the camera front.
+   const vx=Math.cos(arm.theta-palm)*(right?1:-1),vy=Math.sin(arm.theta-palm)
+   const gx=-Math.abs(grip[0]),gy=grip[1]
+   const trim=between(-vy,0,.37)*between(vx,-.5,-.08)
+   const overlap=lerp(-36,arm.long?(night?16:-4):-7,trim)
+   if(trim){
+    ctx.save();ctx.translate(gx,gy);ctx.rotate(Math.atan2(vy,vx))
+    ctx.beginPath();ctx.rect(overlap,-190,260,380);ctx.restore();ctx.clip()
+   }
+   const palmShape=right?
+    'M-114 53Q-116 45 -112 26L-110 -3Q-109 -17 -98 -28L-86 -37L-69 -25L-71 30Q-70 44 -84 54Q-109 67 -114 53Z':
+    'M-112 63Q-114 52 -111 46Q-110 22 -104 12Q-97 -7 -87 -8L-68 4L-57 50Q-70 63 -84 66Q-110 76 -112 63Z'
+   const join=glove||arm.long?rim:linear(gx,gy,gx+vx*26,gy+vy*26,'#bc6f5b40','#c07067a0',skinInk)
+   draw(palmShape,glove?leather:skin,join,1.55)
+   if(glove){
+    draw(right?'M-105 13Q-98 28 -82 28Q-90 34 -96 43L-110 47Z':
+     'M-101 24Q-98 44 -77 52L-99 60L-109 52Z','#14131e80')
+    draw(right?'M-107 4Q-111 23 -98 35M-109 39L-99 39':
+     'M-104 30Q-105 43 -85 55M-105 53L-96 56',null,'#a4a1a763',.9)
+   }
+   const shade=linear(12,-7,9,8,'#fff6ea','#ffefde','#ffe2cc','#de9388')
+   function finger(x,y,rot,length,width){
+    ctx.save()
+    ctx.translate(x,y);ctx.rotate(rot)
+    ctx.scale(length/39,width/12)
+    draw('M-4 -4Q1 -9 10 -7L26 -5Q36 -5 40 -1Q44 4 38 7Q35 9 26 8L9 6Q2 7 -4 4',
+     shade,skinInk,1.32)
+    draw('M3 1L25 5Q36 7 40 3Q39 8 30 7L8 5Z','#d5938357')
+    draw('M30 -2Q34 -3 38 0Q40 3 37 5Q33 6 29 3Z','#fff7ec','#dc9487',.64)
+    draw('M18 -3L17 0M25 3L25 5',null,'#c88179',.67)
+    if(glove){
+     draw('M-5 -3Q1 -9 9 -7L16 -6Q14 0 16 7L5 6Q-3 7 -6 3',leather,edge,1.2)
+     draw('M12 -6Q10 -2 12 6M-2 -3Q2 -6 6 -5',null,'#aaa7ab8c',.8)
+    }
+    ctx.restore()
+   }
+   if(right){
+    finger(-91,19,.23,30,10.5)
+    finger(-96,6,.08,41,12)
+    finger(-97,-8,-.11,45,13)
+    ctx.save()
+    ctx.translate(-98,-23);ctx.rotate(.08*camera.press)
+    draw('M-7 0L9 -18Q13 -23 20 -24L39 -30Q51 -32 57 -29Q63 -25 59 -20Q58 -18 48 -18L38 -18L22 -11Q14 0 6 6',
+     skin,skinInk,1.5)
+    draw('M13 -14Q20 -16 37 -21L54 -21L58 -23Q58 -19 49 -19L36 -17L21 -10L10 1Z','#d897895f')
+    draw('M47 -28Q52 -30 57 -27Q60 -23 56 -22L46 -22Z','#fff6ea','#d79685',.7)
+    draw('M34 -25L35 -21M18 -20L21 -16',null,'#c28378',.8)
+    if(glove)draw('M-8 1L5 -16Q14 -13 18 -5L7 7',leather,edge,1.2)
+    ctx.restore()
+   }else{
+    finger(-82,48,-.03,35,11)
+    finger(-89,36,-.05,47,12)
+    finger(-94,24,-.14,48,12.5)
+    finger(-94,11,-.35,41,12)
+   }
+  }
+  ctx.restore()
+ }
+ function paintLens(pose,z,cx,cy,lean,turn,dy){
+  if(!active&&!pose?.fold)return
+  if(overlay.width!==cv.width||overlay.height!==cv.height){
+   overlay.width=cv.width;overlay.height=cv.height
+  }
+  ctx.clearRect(0,0,overlay.width,overlay.height)
+  active=!!pose?.fold&&$('#torso').checked
+  if(!active)return
+  const {r,l,lift,camera}=pose
+  ctx.save()
+  ctx.lineJoin=ctx.lineCap='round'
+  ctx.translate(cx+turn*z*1.6,cy+z*(1080+dy))
+  ctx.scale(z,z);ctx.rotate(lean);ctx.translate(-876,-1080)
+  strap(camera,lift)
+  forearm(l);forearm(r)
+  hand(l,camera,false);hand(r,camera,false)
+  cameraBody(camera,lift)
+  hand(l,camera,true);hand(r,camera,true)
+  ctx.restore()
+ }
+ return {poseLens,paintLens}
+})()
 // Right arm in model coordinates. The elbow stays on the shoulder chain.
 // The wrist moves through a foreshortened arc, with the index finger landing
 // on the left end of the glasses even when the head is tilted.
@@ -721,7 +1210,9 @@ const armShader=`
  vec2 restElbow(){return parts.w>.5?mix(vec2(653,854),vec2(645,852),fx.z):mix(vec2(660,823),vec2(645,845),fx.z);}
  vec2 restWrist(){return parts.w>.5?mix(vec2(563,1144),vec2(561,1168),fx.z):mix(vec2(558,1131),vec2(559,1159),fx.z);}
  ${hipShader}
+ ${lensShader}
  vec4 upperArm(vec2 at){
+  if(detail.w>0.)return lensUpper(at)*parts.y;
   bool r=at.x<876.;
   if((r?hipState.x:hipState.y)>0.)return hipUpper(at,texture(garment,at/vec2(1752,2336)),r)*parts.y;
   vec2 sampleAt=at;
@@ -1056,6 +1547,7 @@ function paintNight(body,sleeves,tips,locks,allowed){
  function stack(ctx,key){
   ctx.save();ctx.globalCompositeOperation='lighter'
   for(const l of layers)if(l.layer===key&&allowed(l))add(ctx,l)
+  underpaint(ctx,key)
   ctx.restore()
  }
  stack(base,'nightBase');stack(s,'nightArms')
@@ -1085,6 +1577,8 @@ function paintNight(body,sleeves,tips,locks,allowed){
   ink.globalCompositeOperation='lighter'
   item.enabled=false
   for(const l of item.pieces)if(allowed(l)){item.enabled=true;add(ink,l)}
+  if(item.enabled)underpaint(ink,item.layer)
+  if(item.enabled)mendNightLining(ink,item)
   ink.restore()
  }
 }
@@ -1163,12 +1657,992 @@ function nightDeform(item,angles,joint,reach){
  }
  return coords
 }
+// A back-facing cloth panel spans the moving shoulder and the fixed side
+// seam. It is drawn behind both the upper arm and the front lapel.
+function jacketLining(setup){
+ const coords=new Float32Array(18),uv=[],tris=[]
+ for(let j=0;j<3;j++)for(let i=0;i<3;i++){
+  uv.push(i/2,j/2)
+  const k=j*3+i
+  if(i&&j)tris.push(k-4,k-1,k,k-4,k,k-3)
+ }
+ const bind=setup(coords,uv,tris)
+ const anchors=[[1059,694],[1066,786],[1041,890]]
+ return angle=>{
+  const a=angle*Math.PI/180,c=Math.cos(a)-1,s=Math.sin(a)
+  for(let j=0;j<3;j++){
+   const [x,y]=anchors[j],pull=[1,.82,.11][j]
+   const tx=x+pull*(c*(x-1045)-s*(y-608))
+   const ty=y+pull*(s*(x-1045)+c*(y-608))
+   for(let i=0;i<3;i++){
+    const u=i/2,k=6*j+2*i
+    coords[k]=lerp(993,tx,u)
+    coords[k+1]=lerp([650,779,882][j],ty,u)+(i===1?9:0)
+   }
+  }
+  bind(coords)
+  return tris.length
+ }
+}
+
+// Reconstruct the strip behind the swinging camera from the two intact
+// cross sections of the same fold. Cache this tiny patch at assembly time.
+function nightEdgeTexture(pieces){
+ const panel=surface(114,150),p=panel.getContext('2d')
+ p.globalCompositeOperation='lighter'
+ for(const l of pieces)if(l.id==='nsSkirtOpen'||l.id==='nsSkirtEdge')
+  p.drawImage(attachment(l.id),l.x-660,l.y-1029)
+ const pixels=p.getImageData(0,0,114,150).data
+ const patch=p.createImageData(114,150),out=patch.data
+ // Align the dark seam independently of the outer edge. Otherwise the
+ // seam doubles where the blue piping widens near the bottom of the fold.
+ function channel(x,row,k){
+  const i=4*(114*row+Math.floor(x))+k
+  return pixels[i]+(pixels[i+4]-pixels[i])*(x-Math.floor(x))
+ }
+ for(let y=0;y<150;y++){
+  const t=y/149,curve=Math.sin(Math.PI*t)
+  const left=45-40*t+1.35*curve,right=105-35*t+.45*curve
+  const seam=right-13
+  for(let x=Math.max(0,Math.floor(left)-3);x<=right+4;x++){
+   const u=Math.max(0,Math.min(1,(x-left)/(seam-left)))
+   const d=Math.min(13,Math.max(0,x-seam))
+   const i=4*(y*114+x)
+   const light=1+curve*(.05*Math.cos(8*t+u*2)-.13*Math.exp(-((u-.43+t*.19)**2)/.012))
+   for(let k=0;k<3;k++){
+    const a=channel(45+47*u+d,0,k),b=channel(5+52*u+d,149,k)
+    out[i+k]=((1-t)*a+t*b)*light
+   }
+   out[i+3]=255
+  }
+ }
+ p.putImageData(patch,0,0)
+ return panel
+}
+
+function mendNightLining(ink,item){
+ if(!item.enabled||(item.layer!=='nightSkirt'&&item.layer!=='nightBackSkirt'))return
+ ink.save()
+ // The caller is compositing additive attachment cuts. Preserve their
+ // combined alpha, including when only one half of the lining is visible.
+ ink.globalCompositeOperation='source-atop'
+ if(item.layer==='nightSkirt'){
+  if(!item.edgeTexture)item.edgeTexture=nightEdgeTexture(item.pieces)
+  ink.drawImage(item.edgeTexture,660,1029)
+ }else{
+  // Carry the existing fine ink line across the section behind the leg.
+  ink.strokeStyle='#050515';ink.lineWidth=3.3;ink.lineCap='round'
+  ink.beginPath();ink.moveTo(727,1864)
+  ink.bezierCurveTo(739,1862.8,755,1864.3,769,1864.3)
+  ink.quadraticCurveTo(771,1864.3,773,1863)
+  ink.quadraticCurveTo(788,1852,816,1849.9)
+  ink.stroke()
+ }
+ ink.restore()
+}
+// Material underneath cut-out details. These are not extra opacities on
+// the rendered character. Reconstruct only a removed trim's own alpha using
+// the same garment's pixels, before the next garment or eye layer is drawn.
+const underlaySources={
+ head:{film:'sideL',cyan:'bangs'},
+ body:{harness:'top',lowerWeb:'top',strap:'top',memory:'shorts',bag:'shorts'},
+ underBody:{innerStrap:'inner',innerChest:'inner',innerWaist:'inner',webR:'inner',webL:'inner'},
+ nightBase:{nbAperture:'nbYoke',nbStudTop:'nbPanelL',nbStudLow:'nbPanelL',nbTab:'nbPanelL',
+  nbTopBuckleL:'nbBootL',nbTopBuckleR:'nbBootR',nbBuckleR:'nbBootR',nbBuckleL:'nbBootL',nbToeR:'nbBootR',nbToeL:'nbBootL'},
+ nightJacket:{ncPinR:'ncCollarR',ncSnapR:'ncLapelR',ncMarkR:'ncLapelR',ncPocketZipR:'ncPanelR',ncPocketPullR:'ncPanelR'},
+ nightFlap:{ncSnapL:'ncLapelL'},
+ nightSleeves:{ncCuffBuckleR:'ncCuffBandR',ncPocketFlapR:'ncUpperR',ncPocketR:'ncUpperR'},
+ nightBelt:{nsBuckle:'nsBelt',nsBeltLoopR:'nsBelt',nsBeltLoopL:'nsBelt'},
+ nightStrap:{nsAdjuster:'nsStrap',nsStrapTab:'nsStrap'}
+}
+function underpaint(ctx,group){
+ if(group==='arms'&&!night&&$('#coat').checked){
+  for(const side of ['R','L'])if(!shown('pocket'+side)&&shown('sleeve'+side))continuePiping(ctx,side)
+ }
+ const map=underlaySources[group]
+ if(!map)return
+ const missing=layers.filter(l=>l.layer===group&&map[l.id]&&!l.visible&&partActive(l)&&shown(map[l.id]))
+ if(!missing.length)return
+ const origin=ctx.getTransform()
+ for(const l of missing){
+  const {x,y,w,h,id}=l,mask=surface(w,h),m=mask.getContext('2d')
+  m.drawImage(attachment(id),0,0)
+  const patch=m.getImageData(0,0,w,h),dst=patch.data
+  const margin=64,stride=w+margin*2
+  const src=ctx.getImageData(x+origin.e-margin,y+origin.f-margin,stride,h+margin*2).data
+  const dirs=[1,-1,stride,-stride,stride-1,1-stride,stride+1,-stride-1]
+  const maxTone=group==='arms'?255:group==='head'?136:118
+  const base=group==='arms'?[132,137,147]:group==='head'?[39,38,46]:[36,35,43]
+  for(let v=0;v<h;v++)for(let u=0;u<w;u++){
+   const i=(v*w+u)*4
+   if(!dst[i+3])continue
+   const pos=4*((v+margin)*stride+u+margin)
+   let r=base[0]*.012,g=base[1]*.012,b=base[2]*.012,weight=.012
+   for(const dir of dirs){
+    const step=4*dir
+    for(let d=2;d<margin;d++){
+     const j=pos+step*d
+     if(src[j+3]<248||src[j]>maxTone||src[j]<10||src[j+2]>maxTone+24)continue
+     const gain=(Math.abs(dir)===stride||Math.abs(dir)===1?1:.65)/(d+4)
+     weight+=gain;r+=gain*src[j];g+=gain*src[j+1];b+=gain*src[j+2];break
+    }
+   }
+   dst[i]=r/weight;dst[i+1]=g/weight;dst[i+2]=b/weight
+  }
+  m.putImageData(patch,0,0)
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(mask,x,y);ctx.restore()
+ }
+}
+
+// The clear jacket's pockets project past the sleeve silhouette. Continue
+// the outer ink contour and the blue piping between the two exposed ends.
+function continuePiping(ctx,side){
+ const right=side==='R'
+ const [x,y,u,v]=right?[645,675,614,823]:[1129,753,1158,896]
+ const sign=right?1:-1,theta=Math.atan2(x-u,v-y),len=Math.hypot(u-x,v-y)
+ ctx.save();ctx.translate(x,y);ctx.rotate(theta);ctx.scale(sign,1)
+ ctx.globalCompositeOperation='source-over'
+ ctx.beginPath();ctx.rect(-74,-4,115,len+8);ctx.clip()
+ ctx.clearRect(-74,2,66,len-3)
+ const g=ctx.createLinearGradient(-23,0,46,0)
+ g.addColorStop(0,'#515360');g.addColorStop(.18,'#858890');g.addColorStop(.37,'#555866')
+ g.addColorStop(.63,'#696970');g.addColorStop(.81,'#a7a7acb0');g.addColorStop(1,'#77798200')
+ const path=new Path2D('M-23 -2Q-20 60 -22 '+(len+2)+'H43V-2Z')
+ ctx.fillStyle=g;ctx.fill(path)
+ ctx.fillStyle='#dedcea34'
+ ctx.beginPath();ctx.moveTo(-20,14);ctx.lineTo(39,89);ctx.lineTo(6,71);ctx.lineTo(28,128);ctx.fill()
+ ctx.lineJoin='round'
+ for(const [offset,width,color] of [[-22,2.8,'#11111d'],[0,9,'#262b42'],[0,6.4,'#77b1d0'],[1,3.8,'#c2f4f8']]){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(offset,-3)
+  ctx.quadraticCurveTo(offset+1,70,offset,len+3);ctx.stroke()
+ }
+ ctx.restore()
+}
+// The shared HD plate has a narrow pale fringe on the skin beside the
+// inked rims. Correct the assembled atlas before it becomes the eye cache.
+function cleanSpectacles({head,locks}){
+ const ctx=head.getContext('2d')
+ const x0=376,y0=574,w=514,h=170
+ const patch=ctx.getImageData(x0,y0,w,h),dst=patch.data,src=dst.slice()
+ function warmEdge(x,y,dx,dy){
+  const i=4*((y-y0)*w+x-x0)
+  if(src[i+3]!==255||src[i]<231||src[i+2]<199)return
+  // Only sample continuous skin on the same side of the ink line. A ray
+  // through a metal highlight, the beauty mark or a hidden layer stops.
+  let red=0,green=0,blue=0
+  for(let d=1;d<=8;d++){
+   const k=i+4*(Math.round(d*dx)+Math.round(d*dy)*w)
+   if(src[k+3]!==255||src[k]<228)return
+   if(d>=5){red+=src[k]*.25;green+=src[k+1]*.25;blue+=src[k+2]*.25}
+  }
+  if(red<240||red-blue<13||blue<187)return
+  const tint=Math.min(.92,(src[i+2]-blue)/10)
+  if(tint<=0)return
+  dst[i]-=tint*Math.max(0,src[i]-red)
+  dst[i+1]-=tint*Math.max(0,src[i+1]-green)
+  dst[i+2]-=tint*Math.max(0,src[i+2]-blue)
+ }
+ // The two lower rims are almost circular. Stay outside the eye cutouts
+ // and avoid the white catchlights on the bridge and the nose pads.
+ for(const cx of [489,775]){
+  for(let y=600;y<736;y++)for(let x=cx-111;x<=cx+111;x++){
+   const dx=x-cx,dy=y-625,r=Math.sqrt(dx*dx+dy*dy)
+   if(r<88||r>111||(y<670&&(x<564||x>700))||(r>=102&&y<613))continue
+   const sign=r<102?-1:1
+   warmEdge(x,y,sign*dx/r,sign*dy/r)
+  }
+ }
+ for(let x=603;x<=659;x++)for(let y=620;y<=639;y++)warmEdge(x,y,0,1)
+ ctx.putImageData(patch,x0,y0)
+
+ // The optional night highlights came from another drawing. Its crop
+ // contains a second rim and two strands of hair. Keep only the soft light
+ // within each existing highlight, respecting independently hidden lenses.
+ const strands=locks.getContext('2d')
+ const light=strands.getImageData(384,554,432,136),data=light.data
+ for(let i=0;i<data.length;i+=4){
+  if(!data[i+3])continue
+  const y=Math.floor(i/4/light.width)
+  data[i]=239;data[i+1]=248;data[i+2]=255
+  const fade=Math.max(0,Math.min(1,(y-10)/21))
+  data[i+3]=Math.min(data[i+3],(37-y*.25)*fade*fade*(3-2*fade))
+ }
+ strands.putImageData(light,384,554)
+}
+// Pose order matches the original portraits. Groups of four map directly to
+// extraA/B/C so the same fractional weights work on stage and in thumbnails.
+const extraExpressions=[
+ {name:'嫌弃',pose:[.48,.62,-.36,-.72,0,.17,0,4,-.96,-.44]},
+ {name:'坏笑',pose:[.64,.86,.18,1.06,.12,0,0,-5,.71,-.18]},
+ {name:'心虚',pose:[1.05,.94,.67,-.38,.35,0,0,3,.98,.24]},
+ {name:'困倦',pose:[.36,.43,-.34,-.15,.08,0,.13,6,.11,.72]},
+ {name:'认真',pose:[.93,.93,-.84,-.23,0,0,0,0,0,-.18]},
+ {name:'期待',pose:[1.22,1.22,.82,.67,.55,0,.27,3,-.12,-.65]},
+ {name:'炸毛',pose:[1.16,1.16,-.78,-.67,.91,0,.78,-4,0,-.09]},
+ {name:'憋笑',pose:[.46,.49,.32,.75,.83,0,0,4,-.75,.04]},
+ {name:'流泪',pose:[.88,.88,.33,-.82,.52,0,.13,-2,0,.38]},
+ {name:'脸红躲闪',pose:[.75,.68,.12,.22,1,0,0,-6,.98,.94]},
+ {name:'灵感闪现',pose:[1.16,1.22,.91,.77,.25,0,.47,-4,-.81,-.7]},
+ {name:'打哈欠',pose:[0,0,.49,0,.42,0,.95,7,0,.21]}
+]
+
+const extraFaceShader=`
+ uniform vec4 extraA,extraB,extraC;
+ // Rounded strokes in portrait coordinates, with a screen-space soft edge.
+ float accentStroke(vec2 p,vec2 a,vec2 b,float radius,float feather){
+  vec2 axis=b-a;
+  float t=clamp(dot(p-a,axis)/dot(axis,axis),0.,1.);
+  return 1.-smoothstep(radius-feather,radius+feather,length(p-a-t*axis));
+ }
+`
+
+const extraBrowShape=`
+ // Move only the brow strip; the natural crease travels with the eyelid.
+ float browSlope=dot(extraA,vec4(.10,.09,-.17,-.08))
+                +dot(extraB,vec4(.27,-.11,.32,-.12))
+                +dot(extraC,vec4(-.29,-.16,.09,-.17));
+ float browLift=side*dot(extraA,vec4(10.,13.,-9.,-4.));
+ browOffset+=(browLift+browSlope*side*e.x)*fall(browPos,vec2(81.,27.));
+`
+
+const extraLipShape=`
+ // Keep one speaking aperture. Narrow it for subdued reactions and round it
+ // for a yawn without changing the underlying skin sample coordinates.
+ float lipScale=dot(extraA,vec4(.27,-.07,.36,.38))
+               +dot(extraB,vec4(.02,.18,.01,.27))
+               +dot(extraC,vec4(.19,.42,.02,.92));
+ float oldU=u;
+ u*=1.+lipScale;
+ curve+=smile*12.*(u*u-oldU*oldU);
+ curve+=extraA.x*7.*u+extraA.y*(11.*u-4.*u*u)+extraA.z*3.*sin(6.*u);
+ curve+=extraB.w*4.6*cos(5.2*u)+extraC.x*2.2*sin(9.*u)+extraC.y*4.*u;
+ // Compress the vertical distance, leaving thickness free to follow speech.
+ float roundLip=extraB.z+extraC.w;
+ opening*=1.-.56*roundLip;
+ curve-=m.y*(.49*extraB.z+.59*extraC.w);
+`
+
+const extraFaceDraw=`
+ {
+  float sec=detail.z;
+  float px=max(.9,.55*fwidth(h.x));
+  float blink=pow(clamp(1.-(side<0.?eyes.x:eyes.y),0.,1.),2.2);
+  vec2 pupil=e-clamp(eyes.zw,vec2(-1.),vec2(1.))*vec2(17.,8.);
+  float cheek=fall(e-vec2(13.*side,74.),vec2(103.,57.));
+  float warm=dot(extraB,vec4(0.,.17,.27,.42))+dot(extraC,vec4(.27,.87,.07,.16));
+  // Let the linework, mole and metal rims show through cheek colour.
+  hd.rgb*=1.-vec3(.01,.31,.27)*warm*cheek*(.84+.68*hatch);
+  hd.rgb*=1.-vec3(.02,.18,.13)*extraC.y*fall(h-vec2(632.,691.),vec2(134.,39.));
+  float shade=fall(e-vec2(0.,-20.),vec2(138.,80.));
+  hd.rgb*=1.-shade*(vec3(.19,.15,.04)*(extraA.x+.67*extraA.z+.52*extraA.w)
+                  +vec3(.09,.07,.055)*(extraB.x+extraB.z));
+  if(extraB.y+extraC.z+extraA.y>.001&&aperture>0.){
+   float light=.76+.21*sin(sec*3.3);
+   float bloom=fall(pupil-vec2(0.,8.),vec2(36.,24.));
+   float shine=fall(pupil-vec2(-13.,-6.),vec2(11.,10.))
+              +fall(pupil-vec2(16.,8.),vec2(6.,6.));
+   hd.rgb=mix(hd.rgb,vec3(.34,.85,1.),extraB.y*aperture*bloom*.51);
+   float gleam=(extraB.y+extraC.z*.72)*min(1.,shine)*light;
+   if(side>0.)gleam+=extraA.y*glimmer(pupil-vec2(9.,0.),14.)*.77;
+   hd.rgb=mix(hd.rgb,vec3(1.,.99,.88),gleam*aperture);
+  }
+  if(extraA.z>.001&&side<0.){
+   hd.rgb=droplet(hd.rgb,e-vec2(-74.,100.+6.*sin(2.8*sec)),extraA.z*.87);
+  }
+  if(extraC.x+extraC.w>.001){
+   // Water collects at the lower lash. Each cheek has its own cycle, and
+   // the stream passes under the bottom rim instead of painting over it.
+   vec2 tear=vec2(side*e.x-25.,e.y-31.+27.*blink);
+   float pool=fall(tear+vec2(0.,1.),vec2(32.,8.));
+   float wet=extraC.x+extraC.w*(side>0.?.84:.22);
+   hd.rgb=mix(hd.rgb,vec3(.55,.81,.98),pool*wet*.71);
+   hd.rgb=mix(hd.rgb,vec3(1.),fall(tear+vec2(6.,1.),vec2(15.,4.))*wet);
+   float phase=fract(sec*.37+.32+side*.19);
+   float travel=6.+132.*phase*phase;
+   float rim=1.-smoothstep(58.,65.,e.y-31.)+smoothstep(76.,82.,e.y-31.);
+   tear.x+=tear.y*.065-1.3*sin(tear.y*.052);
+   float trail=smoothstep(-2.,6.,tear.y)*(1.-smoothstep(travel,travel+5.,tear.y));
+   trail*=1.-smoothstep(2.,5.+px,abs(tear.x));
+   float flow=extraC.x*rim*(1.-smoothstep(.78,1.,phase));
+   hd.rgb=mix(hd.rgb,vec3(.62,.82,.98),flow*trail*.55);
+   hd.rgb=droplet(hd.rgb,tear-vec2(0.,travel),flow*.87);
+   if(side>0.)hd.rgb=droplet(hd.rgb,tear-vec2(10.,6.),extraC.w*.76);
+  }
+  // Small manga marks sit on the dark temple, clear of the film clip.
+  if(extraA.w+extraB.z+extraC.z>.001&&side<0.){
+   vec2 mark=h-vec2(321.,444.+4.*sin(sec*2.4));
+   if(extraA.w>.001){
+    float zz=max(accentStroke(mark,vec2(-23.,-14.),vec2(11.,-21.),3.4,px),
+             max(accentStroke(mark,vec2(11.,-21.),vec2(-12.,19.),3.4,px),
+                 accentStroke(mark,vec2(-12.,19.),vec2(21.,12.),3.4,px)));
+    hd.rgb=mix(hd.rgb,vec3(.78,.9,1.)*hd.a,zz*extraA.w);
+   }
+   if(extraB.z>.001){
+    vec2 p=abs(mark/(1.+.07*sin(8.*sec)));
+    float tick=accentStroke(p,vec2(6.,29.),vec2(10.,10.),3.7,px);
+    tick=max(tick,accentStroke(p,vec2(10.,10.),vec2(29.,6.),3.7,px));
+    hd.rgb=mix(hd.rgb,vec3(1.,.42,.39)*hd.a,tick*extraB.z);
+   }
+   if(extraC.z>.001){
+    vec2 p=mark/(1.+.1*sin(4.*sec));
+    float rays=max(accentStroke(p,vec2(0.,-14.),vec2(-10.,-45.),4.,px),
+               max(accentStroke(p,vec2(-12.,-3.),vec2(-38.,-22.),4.,px),
+                   accentStroke(p,vec2(15.,-12.),vec2(24.,-38.),4.,px)));
+    hd.rgb=mix(hd.rgb,vec3(1.,.86,.46)*hd.a,rays*extraC.z);
+   }
+  }
+ }
+`
+// These effects are registered to the Blender plates, in 1920 x 1080 pixels.
+// Only floating particles follow the pointer. The lamps, water and windows
+// must stay registered even when the viewport crops the sides of the set.
+const animateScenery=(()=>{
+ const layer=$('#atmosphere'),enabled=$('#ambience')
+ const out=layer.getContext('2d'),soft=document.createElement('canvas')
+ let ctx=out
+ layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none'
+ layer.setAttribute('aria-hidden','true')
+ const {sin,cos,PI,exp}=Math,turn=2*PI
+ const clamp=v=>Math.min(1,Math.max(0,v))
+ const mod=(v,n)=>v-n*Math.floor(v/n)
+ let seed=3247
+ const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ const series=(count,fn)=>Array.from({length:count},(_,i)=>fn(i))
+
+ // Pre-bake soft light falloffs once instead of running a blur on every glow.
+ function light(rgb){
+  const c=document.createElement('canvas')
+  c.width=c.height=96
+  const p=c.getContext('2d'),g=p.createRadialGradient(48,48,0,48,48,48)
+  for(const [r,a] of [[0,1],[.18,.73],[.42,.32],[.68,.09],[1,0]])
+   g.addColorStop(r,'rgba('+rgb+','+a+')')
+  p.fillStyle=g;p.fillRect(0,0,96,96)
+  return c
+ }
+ const amber=light('255,184,89'),ice=light('132,218,255'),red=light('255,58,44'),white=light('255,255,244')
+ function glow(c,x,y,rx,ry,a){
+  ctx.globalAlpha=clamp(a)
+  ctx.drawImage(c,x-rx,y-ry,rx*2,ry*2)
+ }
+ function oval(x,y,rx,ry,a){
+  ctx.globalAlpha=clamp(a)
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,turn);ctx.fill()
+ }
+ let dx=0,dy=0
+ const dust=series(106,()=>[random()*2020,random()*1150,random(),random()*turn])
+ const beacons=[[667,183],[1042,290],[1212,384]]
+ const panes=[[653,269,25,23],[653,333,25,22],[1005,350,10,10],[1036,325,10,10],[1036,399,10,10]]
+ function studio(t){
+  for(const [x,y] of beacons)glow(red,x,y,18,18,.52*clamp(5*sin(2.3*t+x)))
+  for(const [x,y,w,h] of panes){
+   const a=clamp(6*sin(t*.46+x+y)-3)
+   glow(amber,x+w/2,y+h/2,w*2,h*2,.2*a)
+   ctx.globalAlpha=.54*a;ctx.fillStyle='#ffe4ac';ctx.fillRect(x,y,w,h)
+  }
+  // Two lanes on the elevated road just above the lower window rail.
+  ctx.save();ctx.beginPath()
+  for(const [x,w] of [[680,132],[823,250],[1083,237]])ctx.rect(x,438,w,31)
+  ctx.clip()
+  for(let i=0;i<7;i++){
+   const far=i%2,x=680+mod(i*211+(far?-1:1)*(56+3*i)*t,645),y=461-far*10
+   const lamp=far?red:amber
+   glow(lamp,x,y,27,11,.56)
+   glow(lamp,x,y+4,34,2,.3)
+   ctx.fillStyle=far?'#ff7164':'#fff2cf'
+   oval(x,y,3.6,1.7,.97);oval(x+8,y,2.3,1.4,.65)
+  }
+  ctx.restore()
+  glow(amber,424,291,320,246,.13+.025*sin(t*1.7))
+  for(const [u,v,z,p] of dust){
+   const x=mod(u+18*sin(t*.52+p)+t*6+dx*45*z,2020)-50
+   const y=mod(v+12*cos(t*.61+p)+t*(7+z*11)+dy*28*z,1150)-35
+   const near=(x<770&&y<630)||(x>1170&&y<500)
+   const a=(near?.68:.37)*(.64+.35*sin(t*1.4+p)),r=1.6+z*z*5
+   glow(x<900?amber:white,x,y,2*r,2*r,a*.56)
+   glow(white,x,y,r,r,a)
+  }
+ }
+
+ const streaks=series(4,i=>series([118,84,54,24][i],()=>[random()*2100,random()*1200,.78+.44*random()]))
+ const drops=series(78,()=>[random(),random(),random(),1+random()*.8])
+ const lanterns=[[303,275,70],[400,297,53],[463,335,48],[520,349,35],[570,368,30],[609,380,24],[810,449,18],[1225,423,24]]
+ function rain(t){
+  const neon=.5+.5*sin(t*2.1)
+  for(const [x,y,r] of lanterns)glow(amber,x,y,2.5*r,3*r,.25+.07*sin(2*t+x))
+  glow(ice,675,172,193,302,.13+.17*neon)
+  glow(red,1275,130,168,115,.24+.12*cos(1.4*t))
+  glow(ice,1580,593,282,243,.16+.04*cos(2.8*t))
+  for(const x of [783,988,1162]){
+   const c=x===988?ice:red
+   glow(c,x,861,143,301,.14+.05*sin(t*2.1+x))
+   for(let i=0;i<12;i++)
+    glow(c,x+40*cos(i*12+x),676+31*i+2*sin(t+i),57,4,.1+.09*sin(i*4+t*3))
+  }
+  // Perspective makes distant impacts both smaller and flatter.
+  ctx.lineWidth=1.2
+  for(const [u,z,start,hz] of drops){
+   const f=mod(start+t*hz,1),x=967+(u-.5)*(198+z*1090),y=628+454*z
+   const r=(5+z*24)*Math.sqrt(f)
+   ctx.strokeStyle=x<847||x>1080?'#ffdedb':'#c4edff'
+   ctx.globalAlpha=(1-f)**2*.64
+   ctx.beginPath();ctx.ellipse(x,y,r,r*(.12+z*.14),0,0,turn);ctx.stroke()
+   if(f<.22){
+    ctx.fillStyle='#dbedff'
+    oval(x,y-34*f*z,1+z,1+z*2,.75*(1-f/.22))
+   }
+  }
+  ctx.strokeStyle='#d8eeff'
+  for(const [i,group] of streaks.entries()){
+   const z=(i+1)/4,slope=.125+.024*sin(.73*t+z)
+   ctx.lineWidth=.52+z*z*1.9;ctx.globalAlpha=.13+.19*z
+   ctx.beginPath()
+   for(const [u,v,speed] of group){
+    const y=mod(v+t*(290+z*790)*speed+dy*z*19,1200)-70
+    const x=mod(u+y*slope+dx*z*36,2100)-90,len=(7+z*36)*speed
+    ctx.moveTo(x,y);ctx.lineTo(x+len*slope,y+len)
+   }
+   ctx.stroke()
+  }
+ }
+
+ // Keep the shimmer away from the rails, sails and crossing posts.
+ const waves=series(440,()=>{
+  const y=452+random()*188,x=random()<.41?410+random()*543:random()*1920
+  if(y<503&&(x<713||x>1085))return
+  if((x>252&&x<327)||(x>495&&x<552)||(x>572&&x<630)||(x>643&&x<738&&y<565)||
+    (x>1124&&x<1235&&y<599)||(x>1370&&x<1435)||(x>1475&&x<1541)||(x>1592&&x<1660))return
+  return [x,y,random()*turn,2.3+3.8*random()]
+ }).filter(Boolean)
+ function signal(x,y,r,on,painted){
+  // Replace the baked light, including its red reflection under the shade.
+  if(painted){
+   ctx.fillStyle='#1a2536'
+   oval(x+(x<960?-.24:.24)*r,y-r*.12,r*1.23,r*1.07,1)
+   ctx.fillStyle='#131d30';oval(x,y,r*1.07,r*1.07,1)
+   ctx.fillStyle='#332838';oval(x,y+r*.05,r*.95,r*.94,1)
+  }
+  if(!on)return
+  ctx.fillStyle='#e73420';oval(x,y,r*.94,r*.94,on)
+  ctx.fillStyle='#ffc177'
+  ctx.beginPath()
+  for(let a=0;a<turn-.01;a+=turn/18){
+   const u=x+cos(a)*r*.65,v=y+sin(a)*r*.65
+   ctx.moveTo(u+r*.085,v);ctx.arc(u,v,r*.085,0,turn)
+  }
+  ctx.fill()
+  glow(red,x,y,3.3*r,3.3*r,.45*on)
+ }
+ function coast(t){
+  const phase=clamp(.5+5*cos(2.74*t))
+  signal(558,416,22,phase,true);signal(635,416,21,1-phase,false)
+  signal(1370,375,30,1-phase,false);signal(1476,375,31,phase,true)
+  for(let i=0;i<5;i++){
+   const x=mod(t*8+142*i,610)+684,y=194+23*i
+   const a=.31*clamp(Math.min(x-684,1294-x)/110)
+   glow(white,x,y,134,14,a);glow(white,x+25,y-7,71,16,a*.72)
+  }
+  ctx.fillStyle='#f2ffff'
+  for(const [x,y,p,speed] of waves){
+   const a=(.5+.5*cos(speed*t+p))**4
+   if(a<.04)continue
+   const depth=(y-449)/190,u=x+5*sin(t*1.2+p),v=y+1.6*sin(speed*t+p)
+   const r=1.5+depth*6
+   oval(u,v,r*(.3+a),r*.29,a*.87)
+   if(a>.76){
+    glow(white,u,v,r*3,r*2,a*.5)
+    if(p<.75)glow(white,u,v,2,r*2.2,(a-.76)*3)
+   }
+  }
+ }
+
+ const render=[studio,rain,coast]
+ let active=-1,started=0,lastDraw=-1,blur=-1
+ return function animateScenery(dt,t,tx=0,ty=0){
+  const index=enabled.checked&&render[bg]?bg:-1
+  if(index!==active){
+   active=index;started=t;lastDraw=-1
+   out.resetTransform();out.clearRect(0,0,layer.width,layer.height)
+  }
+  if(active<0)return
+  const k=1-exp(-dt*4)
+  dx+=(tx-dx)*k;dy+=(ty-dy)*k
+  const softness=+controls.blur.value
+  if(t-lastDraw<1/31&&blur===softness)return
+  lastDraw=t;blur=softness
+  const w=stage.clientWidth,h=stage.clientHeight
+  if(!w||!h)return
+  // Downsample before defocus. At the default setting draw straight to the
+  // overlay. At higher blur, soften the small surface once for screen + export.
+  const density=Math.min(window.devicePixelRatio||1,1.4,Math.sqrt(1550000/(w*h)),1.6/(1+.46*blur))
+  const width=Math.max(1,Math.round(w*density)),height=Math.max(1,Math.round(h*density))
+  if(layer.width!==width||layer.height!==height){layer.width=width;layer.height=height}
+  ctx=out
+  if(blur>1.25&&'filter' in out){
+   if(soft.width!==width||soft.height!==height){soft.width=width;soft.height=height}
+   ctx=soft.getContext('2d')
+  }
+  const s=Math.max((w+24)/1920,(h+24)/1080)
+  ctx.resetTransform();ctx.clearRect(0,0,width,height)
+  ctx.scale(width/w,height/h)
+  ctx.translate((w-1920*s)/2,(h-1080*s)/2);ctx.scale(s,s)
+  render[active](t)
+  const opacity=clamp((t-started)/.38)
+  if(ctx!==out){
+   out.resetTransform();out.clearRect(0,0,width,height)
+   out.globalAlpha=opacity
+   out.filter='blur('+(blur*density*.86)+'px)'
+   out.drawImage(soft,0,0)
+   out.filter='none';out.globalAlpha=1
+  }else if(opacity<1){
+   ctx.globalCompositeOperation='destination-in';ctx.globalAlpha=opacity
+   ctx.fillRect(0,0,1920,1080)
+   ctx.globalCompositeOperation='source-over'
+  }
+ }
+})()
+// Secondary animation in seconds and character space. Photographic gestures
+// own both hands until their return to rest. User framing is never changed.
+const waistPatch=surface(320,324)
+function joinSilverWeb(ctx){
+ if($('#coat').checked||!shown('returnWeb')||!shown('strapBase'))return
+ ctx.save()
+ ctx.globalCompositeOperation='source-over'
+ ctx.beginPath();ctx.moveTo(721,930);ctx.lineTo(706,962)
+ for(const [width,color] of [[21,'#15141b'],[17,'#414146'],[13,'#28282b']]){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+ }
+ ctx.restore()
+}
+function prepareWaist(allowed){
+ const c=waistPatch.getContext('2d')
+ joinSilverWeb(body.getContext('2d'))
+ c.save();c.clearRect(0,0,320,324);c.translate(-595,-875)
+ c.drawImage(body,595,875,320,324,595,875,320,324)
+ // Replace just the two cutouts. Keep the existing jacket, harness and belt
+ // over a continuation of the shirt, shorts and bias webbing.
+ c.save()
+ const coat=$('#coat').checked
+ // Cut beyond the original mask to remove the hook, its shadow and the
+ // oblique band beneath the camera. Leave the metal belt clasp intact.
+ c.clip(new Path2D('M609 912L687 912L'+(coat?'739 925':'735 930')+'L716 963L698 1015L739 1018L779 1023L'+(coat?'829 951':'802 945')+'L861 956L838 987L838 1020L797 1066L778 1161L738 1167L709 1158L645 1190L615 1190Z'))
+ c.clearRect(595,875,320,324)
+ const d=c
+ function fill(path,paint,stroke='#0d0c14',width=2){
+  d.beginPath();const p=new Path2D(path);d.fillStyle=paint;d.fill(p)
+  if(stroke){d.lineWidth=width;d.strokeStyle=stroke;d.stroke(p)}
+ }
+ function shade(x,y,u,v,...colors){
+  const g=d.createLinearGradient(x,y,u,v)
+  colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g
+ }
+ if(shown(coat?'top':'inner'))fill('M743 921L885 918L900 1000L729 993Z',shade(745,950,856,990,'#14131b','#27252d','#19191e'))
+ if(shown('shorts')){
+  fill('M718 989Q687 1064 658 1186L852 1191L875 978Z',shade(674,1070,829,1101,'#171a25','#353437','#222221','#242527','#18181c','#2d2c2b'))
+  d.save()
+  d.clip(new Path2D('M715 1001Q684 1100 662 1186L836 1186L836 1003Z'))
+  d.globalAlpha=.36;d.translate(1676,0);d.scale(-1,1)
+  d.drawImage(body,840,1123,173,132,840,993,173,194)
+  d.restore()
+  fill('M749 1006L708 1161L679 1178Q722 1064 749 1006Z','#0f10187a',null)
+  fill('M776 1017Q745 1103 733 1182L752 1160L777 1086Z','#06080e7a',null)
+  fill('M687 1098Q755 1085 776 1017Q759 1089 687 1102Z','#0c0f16',null)
+  fill('M665 1142L816 1070L834 1098L659 1188Z','#09091396',null)
+  fill('M744 1041Q752 1114 733 1198L761 1199L770 1085Z','#0d0d1444',null)
+  fill('M659 1148L820 1070L834 1097L655 1183Z',shade(674,1148,789,1148,'#212436','#36353a','#1a191e','#29292d'))
+  fill('M661 1150L820 1073L822 1078L660 1156Z','#a7b0cf29',null)
+ }
+ if(shown('belt')){
+  fill('M721 959Q788 973 878 977L876 1025Q765 1020 711 1003Z',shade(720,963,720,1020,'#393944','#1e1f23','#2e2f32','#14131b'))
+  fill('M720 967Q781 980 865 982L865 1019Q775 1016 711 998Z',shade(778,970,774,1018,'#313035','#39393c','#2f2f33','#212128'))
+ }
+ c.restore()
+ if(shown('belt')){
+  fill('M751 1018Q746 1035 761 1036Q777 1039 778 1022',null,'#101014',5.5)
+  fill('M751 1018Q746 1035 761 1036Q777 1039 778 1022',null,'#bdbfc4',2.5)
+  fill('M788 977L845 981L842 1019L782 1015Z',shade(814,980,812,1017,'#343337','#444446','#26262b','#202024'))
+ }
+ if(shown(coat?'strap':'innerStrap')){
+  const offset=coat?0:-23
+  c.translate(offset,coat?0:6)
+  fill('M844 920L874 934L857 969Q850 979 827 962Z',shade(832,946,861,965,'#29292c','#414143','#202024'))
+  fill('M831 951L859 962L857 966L829 955Z','#868692',null)
+ }
+ c.restore()
+ if(!shown('camera')||!shown('strapBase')){
+  const ctx=body.getContext('2d')
+  ctx.clearRect(595,875,320,324)
+  ctx.drawImage(waistPatch,595,875)
+  for(const l of layers)if(['camera','strapBase'].includes(l.id)&&allowed(l))ctx.drawImage(attachment(l.id),l.x,l.y)
+ }
+}
+const accents=[false,false,false,false],weights=[0,0,0,0]
+const extraWeights=fn=>[16,20,24].map(i=>[i,i+1,i+2,i+3].map(fn))
+const idleLife={next:2,gesture:14,adjust:0,tilt:0,roll:0,x:0,y:0,u:0,v:0,yawn:0}
+const shooting={mode:'',p:0,hold:0,review:0,snap:false,smile:0,delay:0}
+const setAccent=(i,on)=>{
+ accents[i]=on
+ all('#accents button')[i].setAttribute('aria-pressed',on)
+ const count=accents.filter(Boolean).length
+ $('#mixFace span').textContent=count?'叠加 · '+count:'叠加'
+ $('#mixFace').classList.toggle('active',!!count)
+}
+$('#mixFace').onclick=()=>{
+ const panel=$('#accents')
+ panel.hidden=!panel.hidden;$('#mixFace').setAttribute('aria-expanded',!panel.hidden)
+}
+all('#accents button').forEach((b,i)=>b.onclick=()=>setAccent(i,!accents[i]))
+function setLensMode(mode){
+ shooting.mode=mode;shooting.hold=0
+ for(const b of all('#photography button'))b.setAttribute('aria-pressed',b.id===mode)
+ $('#stop').hidden=!mode&&motion<0
+}
+function endLens(immediate=false){
+ setLensMode('')
+ shooting.snap=false;shooting.smile=0;shooting.delay=0
+ if(immediate){shooting.p=shooting.review=0;$('#finder').style.opacity=0}
+}
+for(const b of all('#photography button'))b.onclick=()=>{
+ if(!ready)return
+ if(shooting.mode===b.id){endLens();return}
+ if(!$('#torso').checked||!$('#head').checked){notifyStudio('请在参数中开启头部和身体');return}
+ if(night&&!$('#gear').checked){notifyStudio('请先在装扮中打开相机背带组');return}
+ if(!shown(night?'nsCamera':'camera')){notifyStudio('请先在分层检查中开启相机');return}
+ if(b.id==='shoot'&&$('#sound').checked)ensureSound()
+ motion=-1;mark('#acts button',-1)
+ endLens();setLensMode(b.id)
+}
+function idleStep(dt,t){
+ const s=idleLife,free=$('#auto').checked&&motion<0&&!shooting.mode&&shooting.p===0
+ const quiet=free&&!pointer&&!drag&&emotion===0&&phase===1&&!accents.some(Boolean)
+ s.next-=dt
+ if(s.next<=0){
+  s.u=(Math.random()-.5)*.32;s.v=(Math.random()-.5)*.22
+  s.next=1.3+Math.random()*2.3
+ }
+ const ease=1-Math.exp(-27*dt)
+ s.x=lerp(s.x,quiet?s.u:0,ease);s.y=lerp(s.y,quiet?s.v:0,ease)
+ if(quiet){
+  s.gesture-=dt
+  if(s.gesture<=0){
+   if(Math.random()>.5)s.adjust=1.6
+   else s.tilt=2.2
+   s.gesture=14+Math.random()*12
+  }
+ }else s.adjust=s.tilt=0
+ s.adjust=Math.max(0,s.adjust-dt);s.tilt=Math.max(0,s.tilt-dt)
+ s.roll=lerp(s.roll,free?.7*Math.sin(t*.87)+4.5*Math.sin(Math.PI*s.tilt/2.2)**2:0,1-Math.exp(-6*dt))
+}
+function advancePerformance(dt,t){
+ idleStep(dt,t)
+ idleLife.yawn=accents[3]?(idleLife.yawn+dt)%5.7:0
+ accents.forEach((on,i)=>{
+  const y=idleLife.yawn
+  const target=i===3?ramp(y/.56)*ramp((2.74-y)/.94):+on
+  weights[i]=lerp(weights[i],target,1-Math.exp(-dt*10))
+  if(weights[i]<.0001)weights[i]=0
+ })
+ const s=shooting
+ if((s.mode||s.p)&&(!$('#torso').checked||!$('#head').checked||(night&&!$('#gear').checked)||!shown(night?'nsCamera':'camera')))endLens(true)
+ const free=!hand&&!hipPose.l&&!hipPose.r&&actions[5]<.02
+ const target=free&&s.mode?(s.mode==='review'?.6:1):0
+ const speed=target?1/1.18:1/1.12
+ s.p+=Math.sign(target-s.p)*Math.min(dt*speed,Math.abs(target-s.p))
+ const progress=s.p
+ if(s.mode&&s.p===target&&target)s.hold+=dt
+ if(s.mode==='shoot'&&s.hold>=.36&&!s.snap){
+  s.snap=true;s.pending=true
+ }
+ if(s.mode==='shoot'&&s.hold>=.68){setLensMode('');s.delay=.44;s.smile=1.52}
+ if(s.delay>0)s.delay-=dt
+ else s.smile=Math.max(0,s.smile-dt)
+ const aim=ramp((progress-.64)/.32),smirk=ramp((1.52-s.smile)/.37)*ramp(s.smile/.53)
+ const reviewTarget=s.mode==='review'?ramp((progress-.28)/.31):0
+ s.review=lerp(s.review,reviewTarget,1-Math.exp(-dt*10))
+ if(s.review<.0001)s.review=0
+ const press=s.mode==='shoot'?ramp((s.hold-.21)/.15)*ramp((.55-s.hold)/.19):0
+ $('#finder').style.opacity=aim
+ return {aim,review:s.review*(1-aim),smirk,press}
+}
+// Reversing an expression reverses its stagger too. Eyes lead the mouth,
+// then the head follows. Both endpoints stay exact even for very fast clicks.
+function expressionEase(i){
+ const delay=i===7?.15:i===3||i===6?.085:0
+ const stop=i===8||i===9?.78:i<3?.92:1
+ const ease=x=>ramp((x-delay)/(stop-delay))
+ return faceReverse?1-ease(1-phase):ease(phase)
+}
+function applyPerformance(e,aim,review,smirk,t){
+ const extra=aim+review+smirk
+ const yawn=weights[3]*(1-extra)
+ const baseWeight=1-extra-yawn
+ const face=id=>{
+  const base=lerp(+(from===id),+(to===id),mix)
+  if(id===12)return Math.max(base*baseWeight,weights[2]*(1-extra)*.94)
+  return base*baseWeight+(id===17?smirk:id===27?yawn:0)
+ }
+ const aimPose=[1,0,-.54,.18,0,0,0,-4.5,0,0]
+ const inspect=[.85,.85,.34,.54,.22,0,0,4,0,1]
+ for(let i=0;i<10;i++)e[i]=e[i]*baseWeight+poses[27][i]*yawn+aimPose[i]*aim+inspect[i]*review+poses[17][i]*smirk
+ e[4]=Math.max(e[4],weights[0])
+ e[6]*=1-face(27)*(.15+.13*Math.cos(t*3.1))
+ if(face(23)>0){e[7]+=face(23)*.62*Math.sin(13*t);e[3]+=.08*face(23)*Math.sin(13*t)}
+ if(face(18)>0)e[8]+=face(18)*.17*Math.sin(t*2.7)
+ if(face(25)>0)e[8]*=.72+.26*Math.sin(t*1.84)
+ return face
+}
+let noticeTimer,audioBus
+function notifyStudio(text){
+ const message=$('#notice')
+ clearTimeout(noticeTimer)
+ message.textContent=text;message.hidden=false
+ noticeTimer=setTimeout(()=>message.hidden=true,2800)
+}
+function ensureSound(){
+ try{
+  audioBus??=new AudioContext()
+  audioBus.resume().catch(()=>{})
+  return audioBus
+ }catch{return null}
+}
+function shutterSound(){
+ if(!audioBus||!$('#sound').checked)return
+ const bus=audioBus
+ for(const [delay,duration,gain,pitch] of [[0,.052,.09,3800],[.086,.086,.064,1600]]){
+  const b=bus.createBuffer(1,Math.floor(bus.sampleRate*duration),bus.sampleRate)
+  const data=b.getChannelData(0)
+  for(let i=0;i<data.length;i++)data[i]=(2*Math.random()-1)*Math.exp(-5*i/data.length)*gain
+  const src=bus.createBufferSource(),filter=bus.createBiquadFilter()
+  filter.type='bandpass';filter.frequency.value=pitch;src.buffer=b
+  src.connect(filter).connect(bus.destination);src.start(bus.currentTime+delay)
+ }
+}
+let microphone=null,micSeq=0
+function stopMic(){
+ micSeq++
+ microphone?.stream.getTracks().forEach(t=>t.stop())
+ microphone?.source.disconnect();microphone=null;$('#mic').checked=false
+}
+$('#mic').onchange=async()=>{
+ if(!$('#mic').checked){stopMic();return}
+ const n=++micSeq,bus=ensureSound()
+ let stream
+ try{
+  if(!bus||!navigator.mediaDevices)throw Error()
+  stream=await navigator.mediaDevices.getUserMedia({audio:true})
+  if(n!==micSeq){stream.getTracks().forEach(t=>t.stop());return}
+  const source=bus.createMediaStreamSource(stream),node=bus.createAnalyser()
+  node.fftSize=1024;source.connect(node)
+  microphone={stream,source,node,data:new Float32Array(node.fftSize),volume:0}
+  stream.getAudioTracks()[0].onended=()=>{if(n===micSeq)stopMic()}
+ }catch{
+  stream?.getTracks().forEach(t=>t.stop())
+  if(n===micSeq){stopMic();notifyStudio('无法打开麦克风，请检查浏览器权限')}
+ }
+}
+function micOpening(dt){
+ const m=microphone
+ if(!m)return 0
+ m.node.getFloatTimeDomainData(m.data)
+ let sum=0
+ for(const v of m.data)sum+=v*v
+ const level=Math.min(1,Math.max(0,(Math.sqrt(sum/m.data.length)-.009)*12))
+ return m.volume=lerp(m.volume,level,1-Math.exp(-dt*(level>m.volume?31:13)))
+}
+function downloadBlob(blob,name){
+ if(!blob){notifyStudio('未能生成文件');return}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob);a.download='COLAFAX-'+name+'-'+Date.now()+'.'+(blob.type.startsWith('video')?'webm':'png')
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),45000)
+}
+function saveCanvas(c,name){c.toBlob(b=>downloadBlob(b,name),'image/png')}
+let cachedPlate=null
+function captureFrame(dest=surface(cv.width,cv.height),background=true){
+ const w=dest.width,h=dest.height,d=dest.getContext('2d')
+ d.resetTransform();d.clearRect(0,0,w,h)
+ // A video has a fixed frame size. If the user rotates their screen or
+ // enters focus mode during capture, preserve the model's proportions.
+ if(Math.abs(w*cv.height-h*cv.width)>2*Math.max(cv.width,cv.height)){
+  const scale=Math.min(w/cv.width,h/cv.height)
+  const sw=Math.round(cv.width*scale),sh=Math.round(cv.height*scale)
+  if(!dest.fit||dest.fit.width!==sw||dest.fit.height!==sh)dest.fit=surface(sw,sh)
+  d.fillStyle='#14151c';d.fillRect(0,0,w,h)
+  d.drawImage(captureFrame(dest.fit,background),(w-sw)/2,(h-sh)/2)
+  return dest
+ }
+ const dpi=w/Math.max(1,cv.clientWidth)
+ if(background&&bg!==6){
+  if(bg<3){
+   const key=[bg,w,h,cv.clientWidth,val('blur')].join('-')
+   if(key!==cachedPlate?.key){
+    const c=surface(w,h),ctx=c.getContext('2d'),im=all('#locations img')[bg]
+    const s=Math.max((w+24*dpi)/1920,(h+24*dpi)/1080)
+    ctx.filter='brightness(.82) blur('+val('blur')*dpi+'px)'
+    ctx.drawImage(im,(w-s*1920)/2,(h-s*1080)/2,1920*s,1080*s)
+    cachedPlate={c,key}
+   }
+   d.drawImage(cachedPlate.c,0,0);d.drawImage($('#atmosphere'),0,0,w,h)
+   if(!contact.hidden&&cam){
+    const [z,x,y]=cam
+    d.save();d.scale(w/cv.width,h/cv.height);d.translate(x,y+2258*z);d.scale(z,z*.18)
+    d.globalAlpha=Number(contact.style.opacity)
+    for(const left of [0,-88,88]){
+     const g=d.createRadialGradient(left,0,0,left,0,left?90:218)
+     g.addColorStop(0,left?'#0a0614bd':'#14102688');g.addColorStop(1,'#14102600')
+     d.fillStyle=g;d.fillRect(-230,-230,460,460)
+    }
+    d.restore()
+   }
+  }else{
+   const g=d.createRadialGradient(w*.48,h*.32,0,w*.48,h*.32,Math.hypot(w,h)*.66)
+   g.addColorStop(0,'#3a3448');g.addColorStop(.45,'#232231');g.addColorStop(1,'#100f16')
+   d.fillStyle=[g,'#f0f4f9','#15d87a'][bg-3];d.fillRect(0,0,w,h)
+   if(bg===3){
+    d.fillStyle='#ffffff04'
+    for(let x=w/2+24*dpi;x<w+48*dpi;x+=48*dpi){d.fillRect(x,0,dpi,h);d.fillRect(w-x,0,dpi,h)}
+    for(let y=h/2+24*dpi;y<h+48*dpi;y+=48*dpi){d.fillRect(0,y,w,dpi);d.fillRect(0,h-y,w,dpi)}
+   }
+  }
+ }
+ d.drawImage(cv,0,0,w,h)
+ if($('#lensOverlay').width)d.drawImage($('#lensOverlay'),0,0,w,h)
+ if(background&&bg<3){
+  d.save();d.translate(w/2,h/2);d.scale(.8*w,.9*h)
+  const edge=d.createRadialGradient(0,0,.4,0,0,1)
+  edge.addColorStop(0,'#0b0a2200');edge.addColorStop(1,'#0b0a2238')
+  d.fillStyle=edge;d.fillRect(-1,-1,2,2);d.restore()
+  const fade=d.createLinearGradient(0,h*.78,0,h)
+  fade.addColorStop(0,'#090c1b00');fade.addColorStop(1,'#090c1b66')
+  d.fillStyle=fade;d.fillRect(0,0,w,h)
+ }
+ return dest
+}
+function instantPrint(){
+ const src=captureFrame(),dst=$('#print canvas'),w=src.width,h=src.height
+ const pad=Math.round(Math.max(w,h)*.045)
+ dst.width=w+2*pad;dst.height=h+pad*3.5
+ const d=dst.getContext('2d')
+ d.fillStyle='#fffaf0';d.fillRect(0,0,dst.width,dst.height)
+ d.fillStyle='#393442';d.fillRect(pad,pad,w,h);d.drawImage(src,pad,pad)
+ d.fillStyle='#2d2738';d.textBaseline='middle'
+ const baseline=pad*2.22+h
+ d.font='italic 600 '+Math.round(.98*pad)+'px Georgia,serif'
+ d.fillText('Colafax',pad,baseline,w*.38)
+ d.textAlign='right';d.font='500 '+Math.round(.44*pad)+'px monospace'
+ const date=new Date(),stamp=[date.getFullYear(),date.getMonth()+1,date.getDate()].map(s=>String(s).padStart(2,'0')).join('.')
+ d.fillText((night?'夜幕':'银雾')+'   /   '+stamp,pad+w,baseline,w*.58)
+ const mini=$('#proof canvas');mini.width=180;mini.height=Math.round(180*dst.height/dst.width)
+ mini.getContext('2d').drawImage(dst,0,0,mini.width,mini.height)
+ $('#proof').hidden=false
+ $('#proof').animate([{opacity:0,transform:'translateY(15px) rotate(8deg)'},{opacity:1,transform:'rotate(5deg)'}],{duration:450,easing:'ease-out'})
+}
+$('#proof').onclick=()=>$('#print').showModal()
+$('#print .row button').onclick=()=>$('#print').close()
+$('#savePrint').onclick=()=>saveCanvas($('#print canvas'),'拍立得')
+$('#shot').onclick=()=>{if(ready)saveCanvas(captureFrame(undefined,false),'透明')}
+$('#saveScene').onclick=()=>{closeMenus();if(ready)saveCanvas(captureFrame(),'场景')}
+let recording=null
+function stopRecording(){
+ const rec=recording
+ if(!rec)return
+ recording=null
+ if(rec.writer.state!=='inactive')rec.writer.stop()
+ rec.stream.getTracks().forEach(t=>t.stop())
+ $('#record span').textContent='录制 WebM';$('#recStop').hidden=true
+}
+$('#recStop').onclick=stopRecording
+$('#record').onclick=()=>{
+ closeMenus()
+ if(recording){stopRecording();return}
+ if(!ready)return
+ let stream
+ try{
+  const mimeType=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
+  if(!mimeType)throw Error()
+  const ratio=Math.min(1,1920/Math.max(cv.width,cv.height))
+  const dest=surface(Math.round(cv.width*ratio/2)*2,Math.round(cv.height*ratio/2)*2)
+  captureFrame(dest);stream=dest.captureStream(30)
+  const writer=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:6000000}),parts=[]
+  writer.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+  writer.onstop=()=>{if(parts.length)downloadBlob(new Blob(parts,{type:'video/webm'}),'片段')}
+  writer.onerror=()=>{stopRecording();notifyStudio('录制中断')}
+  writer.start(1000)
+  recording={dest,writer,stream,start:performance.now(),last:0}
+  $('#record span').textContent='停止录制';$('#recStop').hidden=false
+ }catch{
+  stream?.getTracks().forEach(t=>t.stop())
+  notifyStudio('当前浏览器不支持 WebM 录制')
+ }
+}
+function finishPerformance(time){
+ if(shooting.pending){
+  shooting.pending=false
+  shutterSound();instantPrint()
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   $('#flash').animate([{opacity:0},{opacity:.4,offset:.14},{opacity:0}],250)
+ }
+ if(recording&&time-recording.last>32){
+  const seconds=Math.floor((time-recording.start)/1000)
+  captureFrame(recording.dest);recording.last=time
+  $('#recStop span').textContent='停止录制 · '+seconds+' s'
+  if(seconds>=120)stopRecording()
+ }
+}
+window.addEventListener('pagehide',()=>{stopMic();stopRecording()})
+
+const presetKey='colafax-scenes-v1'
+let presets=[]
+try{
+ const stored=JSON.parse(localStorage.getItem(presetKey)||'[]')
+ if(Array.isArray(stored))presets=stored.filter(p=>p?.params&&p.boxes&&Array.isArray(p.accents)&&p.accents.length===4&&
+  Number.isInteger(p.face)&&p.face>=0&&p.face<16+extraExpressions.length&&sceneNames[p.bg]&&[0,1,2].includes(p.view)&&
+  [p.dx,p.dy,p.zoom].every(Number.isFinite))
+}catch{}
+function renderPresets(){
+ const panel=$('#presets')
+ panel.replaceChildren()
+ presets.forEach((p,i)=>{
+  const row=document.createElement('div'),restore=document.createElement('button'),remove=document.createElement('button')
+  restore.textContent=(p.night?'夜幕':'银雾')+' · '+faceTiles[p.face].textContent+' · '+sceneNames[p.bg]
+  remove.title='删除预设';remove.setAttribute('aria-label','删除预设 '+(i+1));remove.append(symbol('x'))
+  remove.onclick=()=>{presets.splice(i,1);persistPresets()}
+  restore.onclick=()=>{
+   endLens(true);resetHips();hand=0;motion=-1;mark('#acts button',motion)
+   pickLook(p.night);displayLook()
+   for(const id of Object.keys(controls)){controls[id].value=p.params[id];controls[id].oninput()}
+   for(const box of presetBoxes())box.checked=p.boxes[box.id]??box.defaultChecked
+   p.accents.forEach((v,i)=>setAccent(i,v))
+   chooseScene(p.bg);assemble();selectFace(p.face);frame(p.view);setZoom(p.zoom)
+   dx=p.dx*cv.clientWidth;dy=p.dy*cv.clientHeight
+   notifyStudio('已应用预设')
+  }
+  row.append(restore,remove);panel.append(row)
+ })
+}
+function presetBoxes(){return all('#wardrobe input[type=checkbox],#fine .switches input[type=checkbox],#ambience').filter(b=>b.id!=='mic')}
+function persistPresets(){
+ try{localStorage.setItem(presetKey,JSON.stringify(presets))}
+ catch{notifyStudio('此浏览器仅在本次会话中保留预设')}
+ renderPresets()
+}
+$('#savePreset').onclick=()=>{
+ if(!ready)return
+ presets.unshift({night,face:emotion,bg,view,zoom,dx:dx/cv.clientWidth,dy:dy/cv.clientHeight,accents:[...accents],
+  params:Object.fromEntries(Object.keys(controls).map(k=>[k,val(k)])),boxes:Object.fromEntries(presetBoxes().map(b=>[b.id,b.checked]))})
+ persistPresets()
+}
+$('#reset').addEventListener('click',()=>{
+ endLens(true);stopMic()
+ accents.forEach((v,i)=>setAccent(i,false));weights.fill(0)
+ idleLife.adjust=idleLife.tilt=0;idleLife.gesture=14
+ $('#proof').hidden=true
+})
 const gl=cv.getContext('webgl2',{preserveDrawingBuffer:true,alpha:true})
 let ready=false
 function surface(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
 const atlas=surface(1254,1254),arm=surface(461,906)
 const smooth=ramp,lerp=(a,b,t)=>a+(b-a)*t
 let from=0,to=0,phase=1,mix=1,hand=0,cam=null
+let faceReverse=false
 function prepare(){
  prepareLayers()
 }
@@ -1178,13 +2652,13 @@ function selectFace(i){
 }
 function advance(dt){
  // Reverse in place, or finish the active blend quickly before the latest request.
- if(phase<1&&emotion===from){[from,to]=[to,from];phase=1-phase}
- if(phase>=1&&emotion!==to){from=to;to=emotion;phase=0}
+ if(phase<1&&emotion===from){[from,to]=[to,from];phase=1-phase;faceReverse=!faceReverse}
+ if(phase>=1&&emotion!==to){from=to;to=emotion;phase=0;faceReverse=false}
  phase=Math.min(1,phase+dt*(emotion===to?1000/Number($('#duration').value):10))
  mix=smooth(phase)
  if(phase===1)from=to
- const push=motion===7||(motion!==6&&emotion===1)
- const reach=advanceHips(dt,push&&$('#sleeve').checked&&$('#torso').checked)
+ const push=!shooting.mode&&!shooting.p&&(motion===7||(motion!==6&&(emotion===1||accents[1]||idleLife.adjust>0)))
+ const reach=advanceHips(dt,push&&$('#sleeve').checked&&$('#torso').checked,shooting.p>0)
  hand=Math.max(0,Math.min(1,hand+(reach?1:-1)*dt/Math.max(.52,+$('#duration').value*.0013)))
 }
 const body=surface(1752,2336)
@@ -1204,6 +2678,7 @@ function assemble(){
  ctx.clearRect(0,0,c.width,c.height)
  ctx.globalCompositeOperation='lighter'
  layers.forEach((l,i)=>{if(l.layer===key&&l.id!=='throat'&&allowed(l))ctx.drawImage(imgs[i+4],l.x,l.y)})
+ underpaint(ctx,key)
  ctx.globalCompositeOperation='destination-over'
 
  if(!coat&&!night){
@@ -1212,6 +2687,7 @@ function assemble(){
   const shirt=surface(1752,1000),sc=shirt.getContext('2d')
   sc.globalCompositeOperation='lighter'
   layers.forEach((l,i)=>{if(allowed(l)&&l.layer==='underBody'&&l.id!=='returnWeb')sc.drawImage(imgs[i+4],l.x,l.y)})
+  underpaint(sc,'underBody')
   ctx.drawImage(shirt,0,0)
   const back=layers.find(l=>l.id==='returnWeb')
   if(allowed(back))ctx.drawImage(attachment(back.id),back.x,back.y)
@@ -1223,6 +2699,8 @@ function assemble(){
  const throat=layers.find(l=>l.id==='throat')
  if(allowed(throat))body.getContext('2d').drawImage(attachment('throat'),throat.x,throat.y)
  if(night)paintNight(body,sleeves,tips,locks,allowed)
+ else prepareWaist(allowed)
+ cleanSpectacles(planes)
  refresh()
 }
 function shown(id){return layers.find(l=>l.id===id).visible}
@@ -1256,6 +2734,12 @@ function renderer(){
   q=neck+mat2(cos(a),sin(a),-sin(a),cos(a))*(q-neck)+pose.xy*vec2(9.,6.);
  }
  localPosition=q;
+ // Let the collar and shoulders expand slightly without scaling the skull or belt.
+ if(pass!=2){
+  float rib=(1.-smoothstep(0.,340.,abs(q.y-620.)))*smoothstep(25.,166.,abs(q.x-876.));
+  q.x-=sign(q.x-876.)*rib*torso.z*.24;
+  q.y-=torso.z*smoothstep(510.,1040.,q.y)*.7;
+ }
  float weight=1.-smoothstep(970.,1800.,q.y);
  // Rigid upper torso: a shear here used to distort the glasses with every lean.
  vec2 pivot=vec2(876.,1080.);
@@ -1267,12 +2751,12 @@ function renderer(){
  }`)
  shader(gl.FRAGMENT_SHADER,`precision highp float;
  in vec2 model;
- uniform sampler2D art,faces,sleeve,garment,strands,features,tail,wardrobe;
+ uniform sampler2D art,faces,sleeve,garment,strands,features,tail,wardrobe,waist;
  uniform vec4 pendulum,secondary;
  uniform highp int pass;
  in vec2 localPosition;
  uniform vec4 pose,fx,eyes,mood,parts;
- uniform vec4 feeling,detail;
+ uniform vec4 feeling,detail,performanceFx;
  out vec4 color;
  ${armShader}
  float fall(vec2 d,vec2 size){return 1.-smoothstep(.18,1.,length(d/size));}
@@ -1288,10 +2772,21 @@ function renderer(){
   water=mix(water,vec3(1.),fall(p-vec2(-2.,4.),vec2(3.,5.)));
   return mix(base,water,amount*(1.-smoothstep(.86,1.07,edge)));
  }
+ ${extraFaceShader}
  void main(){
- if(pass==4||pass==6){
+ if(pass==9){
+  vec2 st=model/vec2(1752.,2336.);
+  float fold=smoothstep(.16,.94,st.x-.11*sin(4.*st.y));
+  vec3 dye=mix(vec3(.178,.20,.318),vec3(.052,.047,.109),fold);
+  dye+=vec3(.027,.026,.037)*sin(st.x*8.-st.y*4.);
+  color=vec4(dye*(.82+.2*st.y),1.)*parts.y;
+  return;
+ }
+ if(pass==4||pass==6||pass==7||pass==8){
   color=texture(wardrobe,model/vec2(1752.,2336.))*parts.y;
   if(pass==6)color*=exposedChain(localPosition);
+  if(pass==7)color*=1.-performanceFx.x;
+  if(pass==8)color*=1.-performanceFx.x*smoothstep(842.,883.,localPosition.y);
   return;
  }
  if(pass==5){color=hipFore(model,model.x<876.)*parts.y;return;}
@@ -1299,6 +2794,11 @@ function renderer(){
  if(pass==3){color=raisedArm(model)*parts.y;return;}
  if(pass==0){
   color=texture(art,model/vec2(1752,2336))*parts.y;
+  if(parts.w<.5&&performanceFx.x>0.){
+   vec2 patchUV=(model-vec2(595.,875.))/vec2(320.,324.);
+   if(all(greaterThan(patchUV,vec2(0)))&&all(lessThan(patchUV,vec2(1))))
+    color=mix(color,texture(waist,patchUV)*parts.y,performanceFx.x);
+  }
   float shade=parts.x*fall(model-vec2(876.,443.),vec2(86.,58.));
   color.rgb*=1.-shade*vec3(.08,.19,.17);
   return;
@@ -1323,11 +2823,14 @@ function renderer(){
  float sway=smoothstep(185.,725.,h.y)*smoothstep(338.,431.,abs(h.x-632.));
  h.x+=outer*1.72*sway;
  h.x+=pendulum.z*.86*fall(h-vec2(645,373),vec2(165,201));
+ h.x+=performanceFx.y*fall(h-vec2(502.,368.),vec2(78.,152.))
+      -performanceFx.z*fall(h-vec2(751.,350.),vec2(80.,146.));
  vec2 e=h-vec2(h.x<632.?488.:775.,617.);
  float side=h.x<632.?-1.:1.;
  vec2 m=h-vec2(633.,825.);
  vec2 browPos=e-vec2(0,-88);
  float browOffset=(mood.x*9.-side*feeling.x*13.-(feeling.z-feeling.w)*side*e.x*.22)*fall(browPos,vec2(82,28));
+ ${extraBrowShape}
  vec4 hd=texture(faces,clamp((h+vec2(0,browOffset))/1254.,0.,1.));
  if(h.y<0.||h.y>1254.||h.x<0.||h.x>1254.)hd=vec4(0);
  vec2 local=(h-vec2(360,516))/vec2(540,170);
@@ -1368,6 +2871,7 @@ function renderer(){
  float talking=smoothstep(0.,.15,opening+abs(smile));
  float u=m.x/width;
  float curve=smile*(12.*u*u-2.)+feeling.w*4.*cos(5.*u)+feeling.z*1.9*sin(8.*u)+feeling.x*7.*u;
+ ${extraLipShape}
  float line=m.y+curve;
  float thick=1.9+22.*opening;
  float dist=length(vec2(u,line/thick));
@@ -1396,21 +2900,27 @@ function renderer(){
  float mask=(1.-smoothstep(1.-aa,1.+aa,dist))*(1.-smoothstep(.94,1.04,abs(u)));
  hd.rgb=mix(hd.rgb,lip,mask*talking);
  }
+ ${extraFaceDraw}
  // Cross only at the neck, never include a second silhouette or the sheet background.
  vec2 hairUV=h;
  hairUV.x+=pendulum.w*1.7*(1.-smoothstep(80.,160.,hairUV.y))*(1.-smoothstep(440.,640.,hairUV.x));
  hairUV.y+=pendulum.w*.36*(1.-smoothstep(100.,170.,hairUV.y))*(1.-smoothstep(410.,585.,hairUV.x));
  vec4 strand=texture(strands,clamp(hairUV/1254.,0.,1.));
- if(hairUV.y>0.)hd=min(vec4(1.),strand+hd);
+ // The hair pieces tile the portrait. Lens glints are soft reflections on
+ // opaque skin, so adding them like a missing hair tile overexposes the rim.
+ if(hairUV.y>0.){
+  bool lens=parts.w>.5&&hairUV.y>554.&&hairUV.y<690.&&hairUV.x>384.&&hairUV.x<816.;
+  hd=lens?strand+hd*(1.-strand.a):min(vec4(1.),strand+hd);
+ }
  color=hd*parts.x+color*(1.-hd.a*parts.x);
 
  }`)
  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p)
- let u=['camera','torso','pose','fx','eyes','mood','parts','pendulum','secondary','joint','hipR','hipL','hipState','feeling','detail'].map(k=>gl.getUniformLocation(p,k))
- const textures=[],planesList=[body,atlas,arm,sleeves,locks,eyePlate,tips,nightSheet,hipPlate],pass=gl.getUniformLocation(p,'pass')
+ let u=['camera','torso','pose','fx','eyes','mood','parts','pendulum','secondary','joint','hipR','hipL','hipState','feeling','detail','extraA','extraB','extraC','performanceFx'].map(k=>gl.getUniformLocation(p,k))
+ const textures=[],planesList=[body,atlas,arm,sleeves,locks,eyePlate,tips,nightSheet,hipPlate,waistPatch],pass=gl.getUniformLocation(p,'pass')
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
  planesList.forEach((c,i)=>{
- gl.activeTexture(gl.TEXTURE0+i);gl.uniform1i(gl.getUniformLocation(p,["art","faces","sleeve","garment","strands","features","tail","wardrobe","hipArt"][i]),i)
+ gl.activeTexture(gl.TEXTURE0+i);gl.uniform1i(gl.getUniformLocation(p,["art","faces","sleeve","garment","strands","features","tail","wardrobe","hipArt","waist"][i]),i)
  gl.bindTexture(gl.TEXTURE_2D,textures[i]=gl.createTexture());gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
  for(let param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE)
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D)})
@@ -1438,11 +2948,12 @@ function renderer(){
  }
  const garmentMesh=setupMesh(rest,points,indices)
  const portrait=setupMesh(headGrid,points,indices)
+ const lining=jacketLining(setupMesh)
  for(const item of nightPieces)item.bind=setupMesh(item.coords,item.uv,item.tris)
  function nightPass(depth,angles,data){
   if(!night)return
-  gl.uniform1i(pass,depth==='chains'?6:4)
   for(const item of nightPieces)if(item.enabled&&item.depth===depth){
+   gl.uniform1i(pass,depth==='chains'?6:item.layer==='nightCamera'||item.layer==='nightReturn'?7:item.layer==='nightStrap'?8:4)
    item.bind(nightDeform(item,angles,data[9],data[3][3]))
    gl.drawElements($('#debug').checked?gl.LINES:gl.TRIANGLES,item.tris.length,gl.UNSIGNED_SHORT,0)
   }
@@ -1455,6 +2966,10 @@ function renderer(){
  gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT)
  data.forEach((v,i)=>gl.uniform4fv(u[i],v))
  nightPass('back',angles,data)
+ if(night&&data[3][2]&&shown('ncFacingL')&&shown('ncPanelL')&&shown('ncSleeveL')){
+  gl.uniform1i(pass,9)
+  gl.drawElements($('#debug').checked?gl.LINES:gl.TRIANGLES,lining(angles[4]),gl.UNSIGNED_SHORT,0)
+ }
  garmentMesh(skin(angles,!!data[3][2],night))
  gl.uniform1i(pass,1)
  gl.drawElements($('#debug').checked?gl.LINES:gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0)
@@ -1492,6 +3007,7 @@ const poses=[
  [1.16,.56,.36,.54,0,0,0,6,-.6,-.2],[1.22,1.22,.96,.96,.72,0,.52,-3,0,-.04],
  [.94,.94,.85,-.64,.84,0,.04,4,0,.47],[.62,.62,-.9,-.48,1,0,0,-5,.85,-.18],
  [0,0,.6,1.12,.96,0,1,-6,0,0],[1.22,1.22,1.1,-.43,.92,.1,.68,5,.8,.25]]
+poses.push(...extraExpressions.map(p=>p.pose))
 let ax=0,ay=0,next=2.4,last=0,draw,frames=0,since=0
 let eyeX=0,eyeY=0,headAngle=0,previousPointer=null
 function brushHair(x,y,movement){
@@ -1544,7 +3060,9 @@ function tick(time){
  let t=time/1000,dt=Math.min(.05,t-last);last=t;advance(dt)
  frames++
  if(t-since>.5){$('#fps').textContent=Math.round(frames/(t-since))+' FPS';frames=0;since=t}
- let e=poses[from].map((v,i)=>lerp(v,poses[to][i],i===3||i===6?smooth((phase-.08)/.92):mix))
+ const {aim,review,smirk,press}=advancePerformance(dt,t)
+ const e=poses[from].map((v,i)=>lerp(v,poses[to][i],expressionEase(i)))
+ const blendFace=applyPerformance(e,aim,review,smirk,t)
  // A restrained smile echoes the reference while keeping manual emotions.
  if(night&&from===0&&to===0){
   const hold=smooth(hipPose.l),lift=smooth(hipPose.fist)*hold
@@ -1558,23 +3076,25 @@ function tick(time){
  const lean=(val('lean')+auto*Math.sin(t*.9)*.55)*Math.PI/180,lift=jump*Math.abs(Math.sin(a*4))
  const follow=+$('#follow').checked,track=+$('#trackEyes').checked
  const [tx,ty]=lookAtPointer(cam,dpr,lean,headAngle,breath-lift*65)
+ animateScenery(dt,t,tx,ty)
  // Eyes lead the head. Tiny inputs settle to exactly zero when leaving the stage.
  const lookEase=1-Math.exp(-dt*22)
- eyeX=lerp(eyeX,track*tx,lookEase);eyeY=lerp(eyeY,track*ty,lookEase)
+ const busy=Math.max(aim,review)
+ eyeX=lerp(eyeX,(track*tx+idleLife.x)*(1-busy),lookEase);eyeY=lerp(eyeY,(track*ty+idleLife.y)*(1-busy),lookEase)
  if(Math.abs(eyeX)<.001)eyeX=0
  if(Math.abs(eyeY)<.001)eyeY=0
  const pan=val('yaw')/23+no*.92*Math.sin(a*5)
  const tilt=val('pitch')/23+nod*.8*Math.sin(a*5)
  const old=ax
- ax=lerp(ax,follow*tx*.76+pan+auto*.105*Math.sin(t*.96),1-Math.exp(-dt*7))
- ay=lerp(ay,follow*ty*.72+tilt+auto*.09*Math.sin(t*1.45)+.12*Math.sin(Math.PI*phase)**2,1-Math.exp(-dt*7))
- const angle=(val('roll')+Math.tanh(ax)*3+e[7])*Math.PI/180
+ ax=lerp(ax,(follow*tx*.76+pan+auto*.105*Math.sin(t*.96))*(1-busy),1-Math.exp(-dt*7))
+ ay=lerp(ay,(follow*ty*.72+tilt+auto*.09*Math.sin(t*1.45)+.12*Math.sin(Math.PI*phase)**2)*(1-busy)+review*.73,1-Math.exp(-dt*7))
+ const angle=((val('roll')+idleLife.roll)*(1-busy)+Math.tanh(ax)*3+e[7])*Math.PI/180
  const speed=(ax-old+3*(angle-headAngle))/Math.max(.004,dt)
  headAngle=angle
  const springs=$('#gravity').checked?swingHair(dt,t,angle+lean,speed,wind*9+val('wind')*.095,val('spring'),val('sway')/76):resetHair()
  if(t>next+.21)next=t+2+Math.random()*3.5
- let blink=$('#blink').checked?ramp(Math.min((t-next)/.076,(next+.21-t)/.11)):0
- let m=Math.max(val('mouth')/100,e[6],Math.max(speak,+$('#talk').checked)*Math.max(0,Math.sin(t*17)*.42+Math.sin(t*29)*.24+.31))
+ let blink=$('#blink').checked?ramp(Math.min((t-next)/.076,(next+.21-t)/.11))*(1-aim):0
+ let m=Math.max(micOpening(dt),val('mouth')/100,e[6],Math.max(speak,+$('#talk').checked)*Math.max(0,Math.sin(t*17)*.42+Math.sin(t*29)*.24+.31))
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  // The preview owns its own layout box. Always frame the pose above the camera controls.
  const footRoom=(cv.clientHeight<480?51:Math.max(68,Math.min(88,cv.clientHeight*.105)))*dpr
@@ -1594,7 +3114,7 @@ function tick(time){
  const angles=stretchPose(stretchTime,stretch,[0,Math.min(23,val('right')+dance),elbow,wrist,-Math.min(23,val('left')+dance),-elbow,-wrist])
  for(let i=1;i<=3;i++)angles[i]*=relax
  const hips=hipJoints(angles,coat)
- const blendFace=id=>lerp(+(from===id),+(to===id),mix)
+ const shotPose=poseLens(angles,coat,shooting.p,angle,Math.tanh(ax),Math.tanh(ay),press,review)
  stepFabric(dt,t,lean,lift,auto,stretch,reach)
  const lids=1-blink
  draw(angles,
@@ -1603,14 +3123,16 @@ function tick(time){
  [Math.tanh(ax),Math.tanh(ay),angle,0],
  [blink,m,coat,reach],
  [e[0]*lids*val('eyeR')*.01,e[1]*lids*val('eyeL')*.01,
-  eyeX+val('lookX')*.01+(pan*.54+e[8])*(1-.62*Math.abs(eyeX)),
-  eyeY+val('lookY')*.01+(tilt*.54+e[9])*(1-.79*Math.abs(eyeY))],
+  eyeX+(val('lookX')*.01+pan*.54)*(1-busy)+e[8]*(1-.62*Math.abs(eyeX)),
+  eyeY+(val('lookY')*.01+tilt*.54)*(1-busy)+e[9]*(1-.79*Math.abs(eyeY))],
  [e[2]+val('brow')*.01,e[3]+val('smile')*.01,Math.max(e[4],val('red')*.01),e[5]],
  [+$('#head').checked,+$('#torso').checked,+shown('lip'),+night],springs.slice(0,4),springs.slice(4),armPose(reach,coat,angle,Math.tanh(ax),Math.tanh(ay),night),...hips,
- [10,11,12,13].map(blendFace),[blendFace(15),blendFace(14),t,0])
+ [10,11,12,13].map(blendFace),[blendFace(15),blendFace(14),t,shotPose?.fold||0],
+ ...extraWeights(blendFace),[shotPose?.lift||0,springs[4]*.32,springs[5]*.38,0])
+ paintLens(shotPose,z,cx,cy,lean,val('turn')+ax*4,breath-lift*65)
+ finishPerformance(time)
  requestAnimationFrame(tick)
 }
-$('#shot').onclick=()=>{let a=document.createElement('a');a.href=cv.toDataURL();a.download='colafax-'+Date.now()+'.png';a.click()}
 Promise.all(imgs.map(i=>i?.decode())).then(()=>{
 
  prepare();draw=renderer()
@@ -1621,6 +3143,10 @@ Promise.all(imgs.map(i=>i?.decode())).then(()=>{
 }).catch(e=>$('#status').textContent=String(e))
 // All line symbols share a 24px view box, so the controls work offline.
 const symbols={
+ save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ video:'M3 5h12v14H3ZM15 10l6-4v12l-6-4',
+ layers:'M12 3 2 8l10 5 10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',
+ photo:'M3 4h18v16H3ZM4 17l5-5 4 4 3-3 5 5M16 8a1 1 0 1 0 0 .1Z',
  down:'M5 9l7 7 7-7',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',x:'M6 6l12 12M6 18L18 6',
  check:'M4 12l5 5L20 6',plus:'M5 12h14M12 5v14',minus:'M5 12h14',stop:'M6 6h12v12H6Z',
  keyboard:'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.3h8',
@@ -1653,7 +3179,7 @@ function symbol(key){
 all('[data-icon]').forEach(i=>i.replaceWith(symbol(i.dataset.icon)))
 all('#acts button').forEach((b,i)=>b.prepend(symbol(['nod','shake','voice','air','jump','arms','both','glasses','one'][i])))
 all('#locations button, #lookList button').forEach(b=>b.append(symbol('check')))
-const menuPairs=[['#lookName','#lookList'],['#bg','#backdrop']]
+const menuPairs=[['#lookName','#lookList'],['#bg','#backdrop'],['#exportMore','#exportList']]
 function menuState(button,panel,open){
  $(panel).hidden=!open;$(button).setAttribute('aria-expanded',open)
 }
@@ -1668,6 +3194,7 @@ document.addEventListener('pointerdown',e=>{
  }
 })
 function displayLook(){
+ document.body.classList.toggle('silver',!night)
  $('#lookName span').textContent=outfitButtons[+night].textContent
  mark('#lookList button',+night)
  for(const photo of all('#grid [data-look]'))photo.hidden=Number(photo.dataset.look)!==+night
@@ -1693,30 +3220,43 @@ for(const dlg of all('dialog'))dlg.addEventListener('click',e=>{
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()
 })
 let facePage=0
+buttons('#grid',extraExpressions.map(p=>p.name),i=>selectFace(16+i))
 function showFaces(n){
- facePage=(n+2)%2
+ const pages=Math.ceil(poses.length/8)
+ facePage=(n+pages)%pages
  all('#grid button').forEach((b,i)=>b.hidden=Math.floor(i/8)!==facePage)
- $('#pages').textContent=(facePage+1)+' / 2'
+ $('#pages').textContent=(facePage+1)+' / '+pages
 }
 showFaces(0)
 $('#prevFace').onclick=()=>showFaces(facePage-1)
 $('#nextFace').onclick=()=>showFaces(facePage+1)
-$('#stop').onclick=()=>{motion=-1;mark('#acts button',motion)}
+$('#stop').onclick=()=>{endLens();motion=-1;mark('#acts button',motion)}
 $('#less').onclick=()=>setZoom(zoom-.1)
 $('#more').onclick=()=>setZoom(zoom+.1)
 $('#percent').onclick=()=>frame(view)
 function focusMode(){
  closeMenus()
  const active=document.body.classList.toggle('focus')
+ wakeControls()
  $('#expand').setAttribute('aria-pressed',active)
  $('#expand').title=active?'退出专注模式 (Esc)':'专注模式 (F)'
  $('#expand').setAttribute('aria-label',active?'退出专注模式':'专注模式')
  $('#expand').replaceChildren(symbol(active?'contract':'expand'))
 }
+let focusTimer
+function wakeControls(){
+ document.body.classList.remove('clean');clearTimeout(focusTimer)
+ if(document.body.classList.contains('focus'))focusTimer=setTimeout(()=>{
+  if(!$('.camera:hover'))document.body.classList.add('clean')
+ },2400)
+}
+for(const type of ['pointermove','pointerdown','keydown'])window.addEventListener(type,wakeControls,{passive:true})
 $('#expand').onclick=focusMode
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||$('dialog[open]'))return
  if(/^Digit[1-8]$/.test(e.code))selectFace(+e.code.slice(-1)-1+(e.shiftKey?8:0))
+ if(e.code==='BracketLeft'||e.code==='BracketRight')selectFace((emotion+(e.code==='BracketRight'?1:-1)+poses.length)%poses.length)
+ if(e.code==='KeyP'&&!e.repeat)$('#shoot').click()
  if(e.code==='KeyF'&&!e.repeat)focusMode()
  if(e.key==='Escape'){
   closeMenus()
@@ -1727,7 +3267,8 @@ window.addEventListener('keydown',e=>{
 // Generate the contact sheet once using the same shader and face anchors
 // as the stage. No network assets or animation clocks are involved.
 const faceTiles=all('#grid button')
-for(const [index,b] of faceTiles.entries())b.title=b.textContent+'  ·  '+(index<8?'':'Shift + ')+(index%8+1)
+renderPresets()
+for(const [index,b] of faceTiles.entries())b.title=b.textContent+(index<16?'  ·  '+(index<8?'':'Shift + ')+(index%8+1):'')
 function renderThumbnails(){
  const initial=night,zero=[0,0,0,0]
  function stamp(button,index,look=false){
@@ -1741,7 +3282,7 @@ function renderThumbnails(){
   draw(angles,[2/width,2/height,-1752/width,-1-2*top/height],zero,[0,0,angle,0],
     [0,mouth,coat,reach],[r,l,x,y],[brow,smile,red,shade],[1,1,1,+night],
     zero,zero,armPose(reach,coat,angle,0,0,night),...hipJoints(angles,coat),
-    [10,11,12,13].map(active),[active(15),active(14),0,0])
+    [10,11,12,13].map(active),[active(15),active(14),0,0],...extraWeights(active),zero)
   const tile=surface(w,h),picture=document.createElement('span')
   tile.getContext('2d').drawImage(cv,0,0)
   picture.className='portrait';picture.setAttribute('aria-hidden','true')
