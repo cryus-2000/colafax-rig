@@ -596,7 +596,8 @@ function initLanguage(){
  }
  refresh()
 }
-let night=location.hash==='#night'
+// Nightfall is the default look; #silver opens Silver Mist.
+let night=location.hash!=='#silver'
 function showOutfitGuide(original=false){
  const title=tr(night?'夜幕 · 服装设定图':original?'银雾 · 原始三视图':'银雾 · 服装拆分图')
  $('#sourceGuide').hidden=night
@@ -682,7 +683,8 @@ scenes.forEach((url,i)=>{
 const updateBlur=controls.blur.oninput
 controls.blur.oninput=()=>{updateBlur();stage.style.setProperty('--blur',controls.blur.value+'px')}
 const sceneRoute=new URLSearchParams(location.search).get('scene')
-chooseScene(sceneRoute==='bridge'?8:sceneRoute==='deck'?7:0)
+// Command Hall is the default scene; ?scene=studio or ?scene=deck pick another.
+chooseScene(sceneRoute==='studio'?0:sceneRoute==='deck'?7:8)
 group('服饰动态',[['drape','裙摆幅度',0,100,55],['swing','配件摆幅',0,100,55]])
 controls.drape.closest('.group').id='nightMotion'
 $('#layerDetails').before($('#nightMotion'))
@@ -1704,7 +1706,7 @@ function pickLook(value){
  if(ready)assemble()
 }
 outfitButtons.forEach((button,i)=>button.onclick=()=>pickLook(!!i))
-window.addEventListener('hashchange',()=>pickLook(location.hash==='#night'))
+window.addEventListener('hashchange',()=>{if(location.hash==='#silver'||location.hash==='#night')pickLook(location.hash==='#night')})
 function presentLook(){
  const coat=$('#coat').checked
  for(const b of all('#acts button').slice(6))b.hidden=!night
