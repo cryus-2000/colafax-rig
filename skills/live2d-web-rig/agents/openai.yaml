@@ -1,0 +1,4 @@
+interface:
+  display_name: "Live2D 风格互动立绘"
+  short_description: "拆分立绘图层，绑定表情与动作，逐帧排查穿模、接缝和换装问题"
+  default_prompt: "请用 $live2d-web-rig 检查这个立绘项目，复现动作穿模并验证不同服装下的修复效果。"
