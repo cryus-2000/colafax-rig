@@ -1,52 +1,54 @@
-# 分层、动作与验收
+# Rigging and verification
 
-## 裁片与坐标
+## Parts and coordinate systems
 
-1. 每张裁片记下来源画布、原点、轴向、枢轴、父级和显示条件。约定左右指角色自身，另记屏幕方向。头部特写、手势参考和全身原稿常有不同分辨率。
-2. 先将裁片局部点加上原点，映射到身体坐标，再施加骨骼和镜头变换。用两幅图中相同的锚点求比例与旋转，用第三个锚点检查误差。腕点只在某个缩放倍率对齐时，查是否重复乘了设备像素比。
-3. 让原画与静止合成图交替显示。分别用深色、浅色、棋盘格检查边缘。对发束间的背景孔洞保留透明度，避免把眼白、镜架反光和金属高光当成背景删除。
-4. 临时隐藏遮挡层，叠加极限姿态的轮廓，标出所有会露出的区域。补齐肩窝、袖内侧、衣领背面和裙衬等实际可见范围。保留原有线宽、光向和五金位置。文字与徽标使用可验证的原稿或独立文字层。
+1. Record each part's source canvas, origin, axis directions, pivot, parent, and visibility conditions. Use the character's left and right for anatomy. Record screen direction separately. Close-up faces, gesture references, and full figures often use different scales.
+2. Add the crop origin to a local point, map it into body space, then apply bone and camera transforms. Use two shared landmarks to solve scale and rotation and a third to measure residual error. If a wrist lines up at only one zoom level, check for a second application of the device pixel ratio.
+3. Alternate between the reference and the composite at rest. Inspect edges on dark, light, and checkerboard backgrounds. Clear gaps between hair strands selectively to preserve eye whites, lens reflections, and metal highlights.
+4. Hide the occluding layer and overlay the silhouettes at the limits of motion. Fill the areas that become exposed, such as armholes, inner sleeves, collar backs, or skirt linings. Match line weight, light direction, and hardware placement. Keep lettering and symbols on separate layers or use verified source art.
 
-### 换装的分组示例
+### Example attachment plan
 
-| 附着点 | 可拆分部件 | 验证动作 |
+| Anchor | Parts | Check |
 | --- | --- | --- |
-| 躯干 | 内搭、左右前襟、拉链、肩带、胸扣 | 取消外套后内搭与背带仍按各自开关显示 |
-| 上臂和前臂 | 袖山、袖身、袖袋、袖口、护臂、手套 | 屈肘时袖口包住手腕，手套边缘跟随拇指 |
-| 两端锚点 | 袖链、斜挎带 | 两端跟随附着部位，中段下垂，前臂经过时只遮住相交段 |
-| 腰带 | 裙片、后衬、相机、腰包、挂坠 | 呼吸与点头时硬件保持形状，摆动围绕挂点 |
+| Torso | Inner top, jacket panels, zipper, shoulder straps, chest buckle | Hiding the jacket preserves the inner top and respects each accessory toggle. |
+| Upper arm and forearm | Sleeve cap, fabric, pocket, cuff, bracer, glove | The cuff wraps the wrist through flexion. The glove follows the thumb. |
+| Two endpoints | Sleeve chain, crossbody strap | Attach both ends, let the middle sag, and hide only the segment that passes behind the forearm. |
+| Belt | Skirt panels, lining, camera, pouch, charm | Rigid accessories swing from their mounts without stretching as the torso moves. |
 
-## 动作过渡
+## Gesture transitions
 
-- 先检查绑定姿势中上臂和前臂的长度。肩带动肘，腕点从肘和前臂角求出。用 `腕 = 肘 + 投影长度 × (cos θ, sin θ)` 同时驱动袖口和手掌。手臂朝镜头转动可有透视缩短，在极值和回程检查突变。
-- 叉腰、推镜和抱胸如果共用一侧手臂，让原动作退出后再交接控制权，或统一求解过渡中的关节。快速重复点击时从当前进度反向，避免先回到首帧。
-- 抱胸可以让后臂先折入，前臂再搭上。把后手指尖投影到前臂中心线，检查投影落在肘腕之间的区间。结合局部袖宽、指尖半径和预期遮挡方向判断何时需要收指或改轨迹。单纯提高前臂层级无法遮住伸出轮廓的指尖。
-- 保持手掌、拇指和其余指根共享腕部变换。换手型优先沿关节插值。只有两张手型贴图时，在遮挡充分或轮廓最接近的位置切换，逐帧检查是否同时出现两组手指。
+- Measure the upper arm and forearm at rest. Drive the elbow from the shoulder, then compute `wrist = elbow + projectedLength × (cos θ, sin θ)`. Use that wrist for both cuff and palm. Foreshortening can reduce projected length. Check for abrupt changes at extreme angles and during the return.
+- If multiple gestures share an arm, release the previous driver before handing it over or blend the joint targets with one solver. On rapid clicks, reverse from the current progress rather than restarting the pose.
+- For folded arms, tuck the rear arm first. Project each rear fingertip onto the front forearm centerline. While the projection lies between elbow and wrist, compare signed distance with local sleeve width, fingertip radius, and the intended side of contact. Adjust curl or trajectory when a fingertip extends beyond the sleeve silhouette. Draw order alone cannot hide it there.
+- Transform palm, thumb, and finger roots with the same wrist. Interpolate the finger joints when possible. With only two hand sprites, switch during occlusion or at the closest silhouette match. Check adjacent frames for duplicated fingers.
 
-## 五官、发束与渲染
+## Face, hair, and rendering
 
-- 闭眼时检查虹膜是否被眼睑遮罩完全覆盖。保留下睫毛和眼妆，双眼皮沿上眼睑偏移。把表情嘴型和说话开合合成到同一组嘴角，检查闭口、半开、全开及还原。
-- 眼镜周围的矩形若跟着调试开关消失，检查框线绘制。若只在透明底出现，检查预乘透明度与混合方式。若沿裁片边界出现，检查图集留边、UV 和缩小采样。不要直接抹掉整片高光。
-- 发束固定发根，给末端分配更大的转头惯性与风力权重。用固定子步或限制积分步长，切回后台标签后检查首帧跳动。单独开风时比对衣服锚点是否静止。
-- 网格叠加应保留实体绘制。比较切换调试前后的角色不透明像素覆盖量，并复测重载、恢复预设和退出参数页。若实际设备无法复现，记录浏览器与图形后端，区分模拟测试与真机结果。
+- At full closure, check iris clipping against the lid mask. Preserve lower lashes and makeup. Offset the crease from the upper lid. Combine speech and expression at shared mouth corners, then test closed, half-open, fully open, and returning states.
+- If a rectangular outline near the glasses disappears with debugging off, inspect the overlay. If it appears only on transparent output, inspect premultiplication and blending. If it follows a crop boundary, inspect atlas padding, UVs, and minification. Preserve intentional highlights.
+- Pin hair roots and give the tips more rotational inertia and wind response. Use fixed substeps or cap integration time. Check the first frame after returning from a background tab. Isolate wind and confirm clothing anchors stay fixed.
+- Keep the solid pass active under the wireframe. Compare opaque pixel coverage with the overlay enabled and disabled. Retest reload, preset restore, and leaving the parameter panel. Record the browser and graphics backend and distinguish emulation from a physical device.
 
-## 最小复测记录
+## Frame checks
 
-按问题选取组合。以两套服装都支持抱胸为例，每套各试外套开、关，再重复一次动作中途切换。对可控进度从 0 到 1 再回到 0 采样，接触区间加密。
+Choose combinations relevant to the defect. For a shared folded-arm gesture, test each outfit with and without the jacket, then change outfits mid-motion. Sample normalized progress from 0 to 1 and back, increasing the sampling rate around contact.
 
-| 观察点 | 可自动检查 | 需要目视确认 |
+| Phase | Automated check | Visual check |
 | --- | --- | --- |
-| 静止与收回 | 首尾锚点复位、无残留控制权 | 没有多余指尖和旧袖片 |
-| 腕点与袖口 | 沿腕轴采样透明度，排除设计中的镂空区域 | 线条连续、转折自然、掌背朝向正确 |
-| 表情与换装 | 比较切换前后的缩放、平移和景别 | 眼镜与眼线对齐、说话不出现双嘴 |
-| 导出与恢复 | 检查导出尺寸和透明背景，恢复旧预设 | 无调试线、蒙版边框或空白角色 |
+| Rest and return | Anchors return to baseline. Previous drivers release control. | No stray fingertips or stale sleeves. |
+| Wrist and cuff | Sample alpha along the wrist axis, excluding intentional openings. | Continuous contours, natural bends, and correct palm orientation. |
+| Expression and outfit switches | Compare zoom, pan, and framing before and after. | Glasses align with eyes and speech shows a single mouth. |
+| Export and restore | Check dimensions, transparency, and restored presets. | No debug lines, mask borders, or missing character. |
 
-## 附带脚本
+## Part checker
 
-`scripts/check_parts.py` 使用 Python 3 标准库。输入可以是包含 `const layers=[...]` 的 COLAFAX 单页，或一个本地 JSON 数组。每项采用以下结构，独立 PNG 与清单同目录，按 `id.png` 命名。
+`scripts/check_parts.py` runs with the Python 3 standard library. Pass a local HTML page containing a literal `const layers=[...]` JSON array, or a standalone JSON manifest. For a manifest, place each PNG next to it as `<id>.png` unless the item includes a `src` field.
 
 ```json
 [{"id":"sleeveL","layer":"arms","x":320,"y":480,"w":144,"h":236}]
 ```
 
-如有 `src`，使用内嵌的 PNG data URL。脚本不会执行 HTML 或访问网络。它检查文件结构与尺寸，无法判断裁片视觉上是否放对位置。多个原稿的坐标空间可能不同，不要用统一的全身边界裁掉特写部件。
+Use integers for the crop origin and positive integers for width and height. IDs must be unique ignoring case. The checker expects a Base64 PNG data URL for every HTML part and any explicit `src`. It never executes the page or requests remote resources.
+
+Exit code `0` means all parts passed, `1` indicates part-level errors, and `2` indicates an input or usage error. The checker reads PNG headers and chunk checksums. It does not decode pixels or test visual alignment. Avoid assuming a single canvas boundary for parts from multiple sources.

@@ -1,34 +1,34 @@
 ---
 name: live2d-web-rig
-description: 制作或修复 Live2D 风格的网页互动立绘。用于从分层图绑定 WebGL 或 Canvas 角色、增加可切换服装、调整表情口型与发束物理、定位动作穿模和移动端渲染异常。适用于 COLAFAX 和同类 2D 立绘项目。
+description: Create or debug Live2D-style interactive portraits in WebGL or Canvas. Use for layered artwork, outfit swaps, joint and sleeve binding, facial animation, hair physics, gesture clipping, and mobile rendering issues in browser-based 2D character rigs.
 ---
 
-# 网页互动立绘
+# Live2D Web Rig
 
-先定位可编辑的输入和错误出现的帧。把改动限制在用户指定的角色、动作或渲染环节。沿用现有运行时，区分网页效果、Spine 数据和 Cubism 工程各自能交付的内容。
+Find the editable inputs and the first frame where the rig deviates from the intended pose. Keep changes scoped to the requested character, motion, or rendering path. Distinguish browser behavior from what the user can edit in Spine or Cubism.
 
-## 确认工程与基线
+## Establish a baseline
 
-- 找到贴图清单、坐标变换、绘制顺序、动作状态与构建入口。只有打包网页时，先检查内嵌数据和实际交互。不能从可运行页面推定存在可编辑的 PSD、完整骨骼或构建脚本。
-- 新建时先让一套服装在静止帧与原图对齐，再做一个跨层动作验证肩、肘、腕、手和衣服的关系。通过后再扩展到其他服装。
-- 对 COLAFAX 或采用同格式清单的项目，运行 `python <技能目录>/scripts/check_parts.py <index.html 或 manifest.json>`。脚本只读，检查裁片 ID、原点、尺寸、引用与 PNG 结构。其他格式沿用项目自己的检查工具。
-- 复现问题时记录服装、外套、配件、表情、镜头、动作进度和设备。固定时间步，暂时关闭自动待机与鼠标跟随，保存一张正常帧和第一张异常帧。
+- Trace the path from the texture manifest through coordinate transforms, draw order, animation state, and the build entry point. With only a bundled page, inspect its embedded data and interactions. Identify which source assets are actually available.
+- For a new rig, match one outfit to the reference at rest. Test one gesture that crosses layers to verify the relationship between shoulder, elbow, wrist, hand, and clothing before extending the rig to other outfits.
+- For a compatible manifest or a page with an inline JSON layer array, run `python <skill-dir>/scripts/check_parts.py <path-to-file>`. The read-only checker validates IDs, origin fields, dimensions, image references, and PNG structure. For other data formats, use the project's own checks.
+- To reproduce a defect, record the outfit, jacket, accessories, expression, camera, motion progress, and device. Fix the timestep, suspend idle motion and pointer tracking, and save the last good frame and the first bad frame.
 
-## 根据症状选择修改点
+## Isolate the fault
 
-| 症状 | 先做的检查 | 修改方向 |
+| Symptom | First check | Repair strategy |
 | --- | --- | --- |
-| 脱外套出现双臂、空洞或背带消失 | 单独显示内搭，再依次打开肩部、袖片、织带、挂件 | 把替换关系和附着关系分开。用肢体运动扫过的区域确定补绘范围。 |
-| 眨眼有残影、说话时嘴巴偏移 | 固定头部，分别测试半闭眼、闭眼和不同表情的最大开口 | 去除底图上重复的五官。眼线与眼睑共享曲线，嘴角与口腔共用局部坐标。 |
-| 头部拉伸或风吹动衣服 | 暂停呼吸，分别只开转头和风力 | 先统一头部刚性变换，再让发梢按独立权重滞后。把衣领留在躯干坐标系。 |
-| 抱胸穿模、推眼镜出现两只手 | 慢放交叉、换手型和收回三个阶段，逐层显示遮挡 | 让每侧手腕只有一个动作驱动。以腕点约束袖口和手掌，用局部遮罩处理交叉。 |
-| 手机只剩网格、眼镜周围出现方框 | 对比正常画布、调试叠层和透明导出，检查预设恢复 | 先确定异常属于哪一层，再检查绘制开关、纹理边缘和透明度混合。 |
+| Duplicate arms, gaps, or missing straps after hiding a jacket | Start with the inner outfit. Reveal shoulders, sleeves, straps, and props in order. | Separate replacement layers from attached accessories. Use the area swept by each limb to identify missing artwork. |
+| Ghost lashes or a drifting mouth | Freeze the head. Test half and full blinks and maximum mouth opening across expressions. | Remove duplicate features from the base. Drive eyeliner and eyelids with a shared curve, and mouth corners and interior in one local frame. |
+| Head stretching or clothing moving in the wind | Disable breathing. Test head rotation and wind separately. | Apply a rigid head transform, weight the hair tips independently, and anchor the collar to the torso. |
+| Fingers clipping through sleeves or two hands adjusting glasses | Slow down the crossing, hand swap, and return. Reveal layers individually. | Give each wrist one active driver. Anchor cuff and palm to the wrist and mask local intersections. |
+| Only a mesh on mobile or a box around glasses | Compare the normal canvas, debug overlay, transparent export, and restored presets. | Identify the affected render pass before changing visibility, texture sampling, or alpha blending. |
 
-需要处理遮挡顺序、过渡或验证细节时，按症状查阅 [分层、动作与验收](references/rigging.md)。
+For geometry, occlusion, and frame-level checks, consult the relevant section of [Rigging and verification](references/rigging.md).
 
-## 交付前验证
+## Verify the result
 
-1. 在受影响的穿搭中分别测起手、保持、收回、中途反向和换装。查看最大弯曲、首次接触及解除接触前后的连续帧。
-2. 恢复自动眨眼、呼吸和跟随，检查与手势叠加时的表现。切表情时核对镜头参数，切装时核对旧动作是否仍控制已隐藏的部件。
-3. 在实际交付文件上复测目标操作。报告修复位置、覆盖的组合、仍未验证的设备。清单检查和像素检查各自说明，保留可复现的关键帧。
-4. 用户要求发布时按本次授权选择文件，检查提交差异与线上版本。避免连带发布原始素材和本地测试输出。
+1. In each affected outfit, test entry, hold, return, mid-motion reversal, and wardrobe changes. Inspect adjacent frames around maximum bend, first contact, and separation.
+2. Restore blinking, breathing, and tracking. Repeat the gesture. Confirm expression changes preserve framing and outfit changes release drivers for hidden parts.
+3. Test the actual deliverable. Report the repair, combinations tested, and untested devices. Distinguish data checks from visual evidence and retain representative frames.
+4. If the user requests publication, review the diff, publish only the authorized files, and verify the deployed version. Keep working art and test captures local unless requested.
