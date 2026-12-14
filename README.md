@@ -34,12 +34,13 @@ The skill works with your project's renderer and editable inputs. It includes a 
 
 [![Silver Mist at a coastal crossing and Nightfall with arms folded in the studio](showcase/colafax.webp)](https://cryus-2000.github.io/live2d-web-rig/)
 
-[**Silver Mist**](https://cryus-2000.github.io/live2d-web-rig/#silver) · [**Nightfall**](https://cryus-2000.github.io/live2d-web-rig/#night) · [Download the standalone HTML](https://raw.githubusercontent.com/cryus-2000/live2d-web-rig/main/index.html)
+[**Silver Mist**](https://cryus-2000.github.io/live2d-web-rig/#silver) · [**Nightfall**](https://cryus-2000.github.io/live2d-web-rig/#night) · [**Skydeck at sunset**](https://cryus-2000.github.io/live2d-web-rig/?scene=deck#night) · [Download the standalone HTML](https://raw.githubusercontent.com/cryus-2000/live2d-web-rig/main/index.html)
 
 The demo runs in a WebGL 2 browser, including offline. It opens in English. Choose **中文** or **EN** in the header to switch languages without interrupting a pose.
 
 - Press **P** to fold or release the arms. Switch outfits or toggle the jacket to inspect how the sleeves overlap.
 - Use **[** and **]** to cycle through 28 expressions. Try **Brow lift** with **Mix → Blush**.
+- Choose **Skydeck** under **Scene** to see a Blender-built industrial skyline with a moving cable car, signal lights, and windblown dust. Use **More** to adjust the scene lighting or turn off motion.
 - Drag to pan, scroll to zoom, or press **F** for focus mode. Export a transparent PNG, a PNG with scenery, or a silent WebM in supported browsers.
 
 COLAFAX is an example built with a custom browser renderer. The public demo includes its runtime images and scripts. Editable artwork, Spine data, Blender projects, and private build tools are excluded. This is an independent project with no Cubism SDK dependency.
