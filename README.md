@@ -40,7 +40,7 @@ The demo runs in a WebGL 2 browser, including offline. It opens in English. Choo
 
 - Press **P** to fold or release the arms. Switch outfits or toggle the jacket to inspect how the sleeves overlap.
 - Use **[** and **]** to cycle through 28 expressions. Try **Brow lift** with **Mix → Blush**.
-- Under **Scene**, choose **Command Hall** for a daylit operations room with suspended glass displays, animated maps and terrain projections, or **Skydeck** for an industrial skyline at sunset. Both scenes were built in Blender. Use **More** to adjust the lighting or turn off motion.
+- Under **Scene**, choose **Command Hall** for an industrial operations room with wraparound displays, a raised workstation platform, a live route map and a sweeping radar, or **Skydeck** for an industrial skyline at sunset. Both scenes were built in Blender. Use **More** to adjust the lighting or turn off motion.
 - Drag to pan, scroll to zoom, or press **F** for focus mode. Export a transparent PNG, a PNG with scenery, or a silent WebM in supported browsers.
 
 COLAFAX is an example built with a custom browser renderer. The public demo includes its runtime images and scripts. Editable artwork, Spine data, Blender projects, and private build tools are excluded. This is an independent project with no Cubism SDK dependency.
