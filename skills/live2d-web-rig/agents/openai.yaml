@@ -1,0 +1,4 @@
+interface:
+  display_name: "Live2D Web Rig"
+  short_description: "Rig layered 2D portraits and debug motion in the browser"
+  default_prompt: "Use $live2d-web-rig to find the first frame where the hand clips through the sleeve, fix the motion, and verify each outfit."
