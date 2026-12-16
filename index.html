@@ -787,7 +787,29 @@ const overlayIds=new Set(['cf_panel','cf_tab','cf_piping','cf_train','cf_fold','
 const fittedCuts=new Set('nbStudTop nbStudLow nbVent nbTab nbHem nbPanelL nbPanelR nbWaist'.split(' '))
 const baseLegs=new Set(layers.filter(l=>l.layer==='nightBase'&&l.y>=960).map(l=>l.id))
 function paintVariant(c,l){
+ if(l.id==='cf_bootL'||l.id==='cf_bootR'){
+  paintBoot(c,l)
+  return
+ }
  c.drawImage(attachment(l.id),l.x,l.y,l.w*l.sx,l.h*l.sy)
+}
+// Clip the white backing left between the lace and the shaft. Draw the
+// thin cord in model space so it survives resampling against bright sets.
+function paintBoot(c,l){
+ const left=l.id==='cf_bootL'
+ c.save();c.translate(l.x,l.y);c.scale(l.sx,l.sy)
+ c.save()
+ if(left)c.clip(new Path2D('M0 0H132V249H0Z M75.6 106.2Q79 108 88.6 119.8Q93 126 85 129.2Q78.3 129 75.6 106.2Z'),'evenodd')
+ c.drawImage(attachment(l.id),0,0)
+ c.restore()
+ c.lineJoin=c.lineCap='round'
+ function lace(d,w,color){c.strokeStyle=color;c.lineWidth=w;c.stroke(new Path2D(d))}
+ const bow=left?'M60 96Q70 96 90 119Q96 127 86 130Q76 132 74 105L63 96 M69 99Q79 116 91 159':
+  'M58 94Q43 96 26 117Q21 124 32 127Q42 130 44 103L57 94 M51 97Q36 122 31 161'
+ lace(left?'M75 124Q79 150 93 173':'M45 122Q43 151 29 176',2,'#191824af')
+ lace(bow,3.1,'#191821');lace(bow,1.5,'#53515a')
+ c.translate(-.36,-.5);lace(bow,.66,'#a1a1ad')
+ c.restore()
 }
 function paintNightBase(c,allowed){
  const cuts=layers.filter(l=>allowed(l))
@@ -840,10 +862,6 @@ function paintTrain(c,allowed){
  }
 }
 let strapGrip=night?1:0
-function stampGrip(){
- const l=layers.find(l=>l.id==='cf_grip')
- if(l.visible)hipPlate.getContext('2d').drawImage(attachment(l.id),700,30,l.w*l.sx,l.h*l.sy)
-}
 function needsFreeLeftHand(){
  return motion>=5||armAction.mode||armAction.cross||hipPose.l||actions[5]>.01||
   val('left')||val('elbow')||val('wrist')||!holdStrap()
@@ -910,6 +928,66 @@ function joinCulottes(c,item,base){
   item.waist=patch
  }
  c.drawImage(item.waist,640,945)
+}
+// Double-density tile in the unused upper right of the hand atlas.
+// Draw the curled fingers in local coordinates so wrist rotation, shadows
+// and leather seams all use the same registration as the original cut.
+function stampGrip(){
+ const l=layers.find(l=>l.id==='cf_grip')
+ if(!l.visible)return
+ const c=hipPlate.getContext('2d')
+ c.save();c.translate(660,16);c.scale(2*l.sx,2*l.sy)
+ c.lineCap=c.lineJoin='round'
+ const dark='#171521',rim='#71373b'
+ function paint(path,color,stroke,w=.97){
+  const p=new Path2D(path)
+  if(color){c.fillStyle=color;c.fill(p)}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(p)}
+  return p
+ }
+ function tone(x,y,u,v,...stops){
+  const g=c.createLinearGradient(x,y,u,v)
+  stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g
+ }
+ const palm='M41 10Q45 13 53 16Q59 18 62 23Q68 33 81 47L90 55Q94 59 91 73Q88 86 82 90L57 84Q49 81 39 74L25 68L27 55L28 41L32 27L35 23Z'
+ c.save();c.translate(-.65,1.5)
+ c.shadowColor='#110c1bb8';c.shadowBlur=5;c.shadowOffsetY=3
+ paint(palm,'#120e1b99')
+ c.restore()
+ c.save();c.clip(paint(palm,'#292934',dark,1.35))
+ // Preserve the original hand-painted leather shading in the glove.
+ c.drawImage(attachment(l.id),0,0)
+ paint('M74 44Q83 56 74 76Q73 83 66 88L94 94 93 48Z',tone(72,65,82,68,'#2b2930','#25242a','#191921'))
+ paint('M81 48Q88 56 79 77Q77 84 83 90L99 96 100 61Z',tone(80,83,91,58,'#c98079','#ffe5d4','#fff2e6','#efbbaa'),rim,.86)
+ paint('M81 49Q88 56 79 77Q77 84 83 90',null,'#100e18',1.6)
+ paint('M81 53Q84 60 77 76Q75 82 79 86',null,'#a0a6c244',.75)
+ paint('M42 11L55 17Q60 19 66 29L52 19Z','#a0a8c04a')
+ paint('M66 37Q75 46 68 58L56 77Q61 63 66 57Q71 49 66 37Z','#17152194')
+ paint('M69 44Q75 51 65 66L58 77',null,'#97a3c369',.72)
+ paint('M58 73Q66 62 70 53',null,'#191924',.6)
+ c.restore()
+ // Fingertips curl behind the strap. Each opening has an inner occlusion,
+ // an outer stitched lip and a short crease running back to the knuckle.
+ const fingers=[
+  ['M43 11L32 3Q29 1 25 4L13 14Q5 17 5 22Q5 25 9 25L16 20L26 17L37 24Z', 'M43 11Q42 18 37 24','M37 24Q46 29 55 27Q44 26 37 21Z','M45 15Q55 18 59 23',14,17,26,8],
+  ['M34 28L17 22Q12 20 9 24L4 30Q1 35 6 38L12 37L30 43Z','M34 28Q30 35 30 43','M30 43Q41 47 56 47Q42 45 30 41Z','M34 31Q42 34 48 34',12,37,17,23],
+  ['M30 44L14 38Q10 37 7 40L3 45Q1 49 5 53L12 53L27 58Z','M30 44Q27 51 27 58','M27 58Q39 63 49 62Q35 60 27 56Z','M31 47Q40 50 46 50',10,53,14,39],
+  ['M28 59L11 53Q7 52 4 55Q0 60 5 63Q8 65 14 65L25 69Z','M28 59Q25 63 25 69','M25 69Q36 74 43 74Q33 71 25 67Z','M29 61Q37 64 41 64',9,65,12,54]
+ ]
+ for(const [shape,lip,crease,light,x,y,u,v] of fingers){
+  paint(crease,'#0e0d189c')
+  paint(light,null,'#a3aac731',.73)
+  c.save();c.translate(-.45,1.6);paint(shape,'#120c1aae');c.restore()
+  const skin=tone(x,y,u,v,'#d49288','#f5cbb9','#ffe7d6','#fff2ea','#fff7ef')
+  c.save();c.clip(paint(shape,skin,rim,1.05))
+  paint(shape,tone(4,32,16,33,'#ae656898','#e99e8730','#fff2e700'))
+  c.restore()
+  c.save();c.translate(1.7,.35);paint(lip,null,'#b0bdd454',.82);c.restore()
+  paint(lip,null,dark,1.38)
+ }
+ paint('M13 14Q15 15 15.3 17Q14 15.4 13 14 M11 25Q12.2 26.1 12 28L11.4 26.1Z M14 39Q15 40 14.6 42Z M8 55Q8.3 56.6 9.2 57L8 56Z','#a6626164')
+ paint('M25.6 5Q28 3 30 4.1M14 23L20 25M13 39L18 41M11 54L16 56',null,'#fff9f3cd',.83)
+ c.restore()
 }
 // Bind positions in the 1752 x 2336 plate, +Y down. Each outfit has a
 // different wrist line. The full silver jacket shares two shoulder pivots.
@@ -1024,21 +1102,32 @@ function stageEyes(pose,lean,shiftX,shiftY){
 // separate foreground pass projects the forearm from that same elbow to
 // the waist. The wrist carries a rigid, interchangeable hand attachment.
 const hipPlate=document.createElement('canvas')
-hipPlate.width=1024;hipPlate.height=768
+hipPlate.width=1024;hipPlate.height=1024
+const handContours={"hipR":"M364 662Q373 670 380 676Q385 685 394 686Q400 687 412 681Q420 678 430 686L441 696Q447 701 450 699Q451 697 446 692L437 681L423 669Q426 667 430 668L441 672L453 681Q464 691 470 688Q473 686 467 681L451 664Q448 661 440 659L431 655L450 659L466 677Q473 683 477 681Q479 679 475 674L460 653Q456 649 452 648L442 644L452 638L465 645Q478 650 481 646Q482 644 472 637L456 628Q451 625 447 628L421 640L406 648Q401 648 391 637","hipRG":"M364 662Q373 670 380 676Q385 685 394 686Q400 687 412 681Q420 678 424 682Q425 675 431 675L423 669Q426 667 430 668L440 672Q437 664 443 660L431 655L442 658Q440 650 450 647L442 644L448 640Q446 635 442 630L421 640L406 648Q401 648 391 637","hipL":"M694 635Q685 646 680 647L642 631Q633 626 630 627Q617 634 606 645Q601 650 609 650Q613 650 623 644L630 640L640 644L641 649Q635 649 626 654L614 666L607 680Q603 689 612 683L623 673Q631 663 639 662L632 667L614 687Q611 693 619 691L639 677L651 673L657 672L645 683L634 697Q630 703 640 700L656 688Q666 683 675 687Q689 692 695 684Q710 671 721 658","hipFistL":"M1447 635Q1435 645 1430 647L1391 634Q1385 629 1381 631L1380 638L1367 640Q1364 640 1362 644L1352 655L1345 671Q1344 675 1349 674Q1354 671 1360 662L1371 651H1381L1383 657L1372 666Q1367 670 1371 677Q1374 681 1378 682Q1382 691 1389 691Q1394 699 1400 699L1411 692L1412 687Q1429 691 1436 686L1471 662"}
 const hipPose={r:0,l:0,fist:0}
 function resetHips(){hipPose.r=hipPose.l=hipPose.fist=0}
 function prepareHips(sleeves,allowed){
  const c=hipPlate.getContext('2d')
- c.clearRect(0,0,1024,768)
+ c.clearRect(0,0,hipPlate.width,hipPlate.height)
  c.drawImage(sleeves,980,700,306,656,0,0,306,656)
  function stamp(id,cx,cy,ax,ay){
   const l=layers.find(p=>p.id===id)
-  if(allowed(l))c.drawImage(attachment(id),cx+l.x-ax,cy+l.y-ay)
+  if(!allowed(l))return
+  // Re-stroke the original paths at 2x density. Keep the wrist end open
+  // under the sleeve and use the painted cut for shading and fingernails.
+  c.save();c.translate(cx,cy);c.scale(2,2);c.translate(-ax,-ay)
+  const outline=new Path2D(handContours[id])
+  c.save();c.clip(outline)
+  c.drawImage(attachment(id),l.x,l.y)
+  c.restore()
+  c.lineJoin=c.lineCap='round';c.strokeStyle=id==='hipR'?'#51252e':'#16131d'
+  c.lineWidth=id==='hipR'?1.08:1.25;c.stroke(outline)
+  c.restore()
  }
  stamp('hipR',410,570,392,665)
  if(!night){
   // Mist has no gloves. Mirror the bare right palm at the left wrist.
-  c.save();c.translate(750,570);c.scale(-1,1)
+  c.save();c.translate(830,570);c.scale(-1,1)
   stamp('hipR',0,0,392,665);c.restore()
   if($('#coat').checked){
    for(const [side,dx] of [['R',-130],['L',-458]]){
@@ -1053,8 +1142,8 @@ function prepareHips(sleeves,allowed){
   return
  }
  stamp('hipRG',410,570,392,665)
- stamp('hipL',750,570,694,662)
- stamp('hipFistL',940,570,1443,662)
+ stamp('hipL',830,570,694,662)
+ stamp('hipFistL',830,856,1443,662)
 }
 function prepareCuffs(overlay){
  const c=hipPlate.getContext('2d')
@@ -1094,7 +1183,8 @@ function hipJoints(angles,coat){
 const hipShader=`
  uniform sampler2D hipArt;
  uniform vec4 hipR,hipL,hipState;
- vec4 hipTex(vec2 at){return texture(hipArt,clamp(at/vec2(1024.,768.),0.,1.));}
+ vec4 hipTex(vec2 at){return texture(hipArt,clamp(at/vec2(textureSize(hipArt,0)),0.,1.));}
+ vec4 handTex(vec2 at){return texture(hipArt,at/vec2(textureSize(hipArt,0)),-.42);}
  vec2 hipElbow(bool r){
   if(parts.w<.5)return r?mix(vec2(657,833),vec2(645,845),fx.z):mix(vec2(1091,833),vec2(1107,845),fx.z);
   return r?restElbow():mix(vec2(1098,854),vec2(1110,894),fx.z);
@@ -1164,11 +1254,11 @@ const hipShader=`
   bool grip=!r&&hipState.z<0.;
   if(grip){
    float rot=b-atan(-48.-40.*fx.z,-97.-12.*fx.z);
-   vec2 tile=mat2(cos(rot),-sin(rot),sin(rot),cos(rot))*rel+vec2(825.,142.);
-   if(tile.x>690.&&tile.x<855.&&tile.y>20.&&tile.y<181.)handArt=hipTex(tile);
+   vec2 tile=mat2(cos(rot),-sin(rot),sin(rot),cos(rot))*rel+vec2(125.,112.);
+   if(tile.x> -6.&&tile.x<151.&&tile.y> -6.&&tile.y<147.)handArt=handTex(vec2(660.,16.)+tile*2.);
   }else if(abs(palm.y)<55.&&abs(palm.x)<111.){
-   if(r)handArt=hipTex(vec2(410.,570.)+palm);
-   else if(palm.x<52.)handArt=mix(hipTex(vec2(750.,570.)+palm),hipTex(vec2(940.,570.)+palm),parts.w*hipState.z);
+   if(r)handArt=handTex(vec2(410.,570.)+2.*palm);
+   else if(palm.x<52.)handArt=mix(handTex(vec2(830.,570.)+2.*palm),handTex(vec2(830.,856.)+2.*palm),parts.w*hipState.z);
   }
   // The traced wrist continues beyond the palm for the overlap. Narrow
   // it into the glove here so its square crop cannot stick out either side.
