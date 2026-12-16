@@ -2578,61 +2578,59 @@ const animateScenery=(()=>{
   ctx.restore()
  prts(t)
  }
- // PRTS hologram in front of the left pillar: a cut-corner terminal with a moving
- // hazard strip, a scrolling dispatch log and a slowly turning crystal mark.
- const prtsLog=['R-07  EN ROUTE  SEC-B','LIFT 02  ARRIVED','BAY 04  HOLD','RELAY  ONLINE','ORIGINIUM  STABLE',
-  'OPS ON DUTY  4 / 6','WEATHER  DUST  LOW','LINK  PRTS-02  OK','R-07  ETA  04:12','CARGO  BAY 02  SEALED']
- function cutPanel(x,y,w,h,c){
-  ctx.beginPath();ctx.moveTo(x+c,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h-c)
-  ctx.lineTo(x+w-c,y+h);ctx.lineTo(x,y+h);ctx.lineTo(x,y+c);ctx.closePath()
- }
+ // PRTS terminal in front of the left pillar, in the game's flat UI language:
+ // black panels, white condensed type, bilingual labels, filled status tags,
+ // grey hatching and a single light-blue accent. No glow or neon.
+ const prtsRows=[['R-07','编队行进','EN ROUTE',0],['LIFT 02','升降梯','ARRIVED',0],['BAY 04','停机坪','HOLD',1],
+  ['RELAY','中继站','ONLINE',0],['CARGO 02','货舱','SEALED',0],['SCOUT 3','侦察组','STANDBY',0]]
  function prts(t){
-  const x=262,y=424,w=206,h=240,on=.9+.1*sin(t*23)*sin(t*7.3)
+  const x=262,y=424,w=206,h=240,type='"Bahnschrift","DIN Alternate","Arial Narrow",Arial,sans-serif'
   ctx.save()
-  glow(ice,x+w/2,y+h/2,w*.78,h*.72,.2)
-  ctx.globalAlpha=.46*on;ctx.fillStyle='#07131b';cutPanel(x,y,w,h,22);ctx.fill()
-  ctx.globalAlpha=.85*on;ctx.strokeStyle='#8fe3ff';ctx.lineWidth=1.6;ctx.stroke()
-  ctx.fillStyle='#8fe3ff';ctx.fillRect(x+14,y+15,4,25)
-  ctx.font='700 23px "Segoe UI",Arial,sans-serif';ctx.fillStyle='#effcff';ctx.fillText('PRTS',x+26,y+37)
-  ctx.font='600 9px "Segoe UI",Arial,sans-serif';ctx.fillStyle='#8fe3ff'
-  ctx.fillText('RHODES ISLAND',x+92,y+26);ctx.fillText('OPERATOR TERMINAL',x+92,y+38)
-  ctx.save()
-  ctx.beginPath();ctx.rect(x+14,y+50,w-28,7);ctx.clip()
-  ctx.globalAlpha=.8*on;ctx.fillStyle='#f2b33a';ctx.fillRect(x+14,y+50,w-28,7)
-  ctx.fillStyle='#15171d'
-  for(let k=-1,o=mod(t*16,14);k<20;k++){
-   const sx=x+14+k*14+o
-   ctx.beginPath();ctx.moveTo(sx,y+57);ctx.lineTo(sx+7,y+50);ctx.lineTo(sx+14,y+50);ctx.lineTo(sx+7,y+57);ctx.fill()
+  ctx.globalAlpha=.84;ctx.fillStyle='#0c0d10'
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w-14,y);ctx.lineTo(x+w,y+14);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.fill()
+  ctx.globalAlpha=1;ctx.fillStyle='#f4f4f4'
+  ctx.fillRect(x,y,w-14,2);ctx.fillRect(x-6,y,3,46)
+  ctx.font='700 27px '+type;ctx.fillText('PRTS',x+10,y+36)
+  ctx.font='600 6.5px '+type;ctx.fillStyle='#a3a3a6'
+  ctx.fillText('PRIMITIVE RHODES ISLAND',x+88,y+24);ctx.fillText('TERMINAL SERVICE',x+88,y+33)
+  // Grey hatching band, drifting slowly.
+  ctx.save();ctx.beginPath();ctx.rect(x+10,y+46,w-20,6);ctx.clip()
+  ctx.strokeStyle='#6d6e73';ctx.lineWidth=1.4
+  ctx.beginPath()
+  for(let k=-2,o=mod(t*5,6);k<36;k++){const sx=x+10+k*6+o;ctx.moveTo(sx,y+52);ctx.lineTo(sx+6,y+46)}
+  ctx.stroke();ctx.restore()
+  ctx.fillStyle='#27b6ff';ctx.fillRect(x+10,y+62,5,5)
+  ctx.font='700 10px '+type;ctx.fillStyle='#f4f4f4';ctx.fillText('调度  DISPATCH',x+20,y+68)
+  ctx.font='600 8px '+type;ctx.fillStyle='#a3a3a6';ctx.textAlign='right';ctx.fillText('SECTOR B',x+w-10,y+68);ctx.textAlign='left'
+  // Four rows; the list advances one entry every few seconds.
+  ctx.save();ctx.beginPath();ctx.rect(x+8,y+76,w-16,112);ctx.clip()
+  const head=t/3.2,first=Math.floor(head),slide=clamp((head-first-.86)/.14)
+  for(let k=0;k<5;k++){
+   const [code,zh,state,warn]=prtsRows[mod(first+k,prtsRows.length)],ry=y+78+(k-slide)*28
+   ctx.globalAlpha=1;ctx.fillStyle='#ffffff1f';ctx.fillRect(x+10,ry+26,w-20,1)
+   ctx.font='700 12px '+type;ctx.fillStyle='#f4f4f4';ctx.fillText(code,x+12,ry+13)
+   ctx.font='500 8px '+type;ctx.fillStyle='#a3a3a6';ctx.fillText(zh,x+12,ry+23)
+   ctx.font='700 8.5px '+type
+   const tw=ctx.measureText(state).width+12,tx=x+w-12-tw
+   ctx.globalAlpha=warn?.75+.25*(sin(t*4)>0):1
+   ctx.fillStyle=warn?'#ffcf33':'#e9e9ea';ctx.fillRect(tx,ry+5,tw,13)
+   ctx.fillStyle='#101114';ctx.fillText(state,tx+6,ry+15)
   }
   ctx.restore()
-  ctx.save()
-  ctx.beginPath();ctx.rect(x+12,y+64,w-24,128);ctx.clip()
-  ctx.font='500 10.5px Consolas,"Courier New",monospace'
-  const rate=.7,head=t*rate,first=Math.floor(head),slide=clamp((head-first)*5)
-  for(let k=0;k<7;k++){
-   const n=first-k,ly=y+180-(k-slide)*19
-   const text=prtsLog[mod(n,prtsLog.length)]
-   const typed=k===0?text.slice(0,Math.ceil(text.length*clamp((head-first)*2.2))):text
-   ctx.globalAlpha=on*(k===0?.95:.75-.09*k)
-   ctx.fillStyle=/HOLD|ORIGINIUM/.test(text)?'#ffb35c':'#cdeffd'
-   ctx.fillText((k===0?'> ':'  ')+typed,x+16,ly)
-  }
+  // ETA readout with barcode and corner triangle.
+  const eta=Math.max(0,252-Math.floor(t)%253)
+  ctx.globalAlpha=1;ctx.fillStyle='#f4f4f4';ctx.fillRect(x+10,y+192,w-20,1)
+  ctx.font='700 24px '+type
+  ctx.fillText(String(eta/60|0).padStart(2,'0')+':'+String(eta%60).padStart(2,'0'),x+10,y+224)
+  ctx.font='600 7px '+type;ctx.fillStyle='#a3a3a6';ctx.fillText('ETA / 预计到达',x+12,y+234)
+  ctx.fillStyle='#c9c9cc'
+  for(let k=0,bx=x+96;k<22;k++){const bw=1+((k*7)%3);ctx.fillRect(bx,y+204,bw,18);bx+=bw+2}
+  ctx.fillStyle='#f4f4f4'
+  ctx.beginPath();ctx.moveTo(x+w,y+h);ctx.lineTo(x+w-14,y+h);ctx.lineTo(x+w,y+h-14);ctx.closePath();ctx.fill()
+  // Faint scan line passing down the panel.
+  const scan=mod(t/5,1)
+  ctx.globalAlpha=.09*sin(scan*PI);ctx.fillRect(x,y+scan*h,w,2)
   ctx.restore()
-  const sync=mod(t/7,1)
-  ctx.globalAlpha=.55*on;ctx.fillStyle='#8fe3ff';ctx.fillRect(x+16,y+206,w-96,3)
-  ctx.globalAlpha=.95*on;ctx.fillStyle='#effcff';ctx.fillRect(x+16,y+206,(w-96)*sync,3)
-  ctx.font='600 9px "Segoe UI",Arial,sans-serif';ctx.fillStyle='#8fe3ff'
-  ctx.fillText('SYNC '+String(Math.floor(sync*100)).padStart(2,'0')+'%',x+16,y+226)
-  const cx=x+w-38,cy=y+h-44,spin=t*.6
-  ctx.translate(cx,cy)
-  ctx.globalAlpha=.8*on;ctx.strokeStyle='#8fe3ff';ctx.lineWidth=1.2
-  ctx.beginPath();ctx.arc(0,0,24,spin,spin+4.2);ctx.stroke()
-  ctx.rotate(-spin*.5)
-  ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(10,0);ctx.lineTo(0,15);ctx.lineTo(-10,0);ctx.closePath();ctx.stroke()
-  ctx.fillStyle='#ff9d3c';ctx.globalAlpha=(.55+.35*sin(t*2.2))*on
-  ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,0);ctx.lineTo(0,8);ctx.lineTo(-5,0);ctx.closePath();ctx.fill()
-  ctx.restore()
-  glow(amber,cx,cy,22,22,.35+.25*sin(t*2.2))
  }
  const render={0:studio,1:rain,2:coast,7:deck,8:bridge}
  let active=-1,started=0,lastDraw=-1,blur=-1
