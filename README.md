@@ -34,17 +34,18 @@ The skill works with your project's renderer and editable inputs. It includes a 
 
 [![Silver Mist at a coastal crossing and Nightfall with arms folded in the studio](showcase/colafax.webp)](https://cryus-2000.github.io/live2d-web-rig/)
 
-[**Silver Mist**](https://cryus-2000.github.io/live2d-web-rig/#silver) · [**Nightfall**](https://cryus-2000.github.io/live2d-web-rig/#night) · [**Brother**](https://cryus-2000.github.io/live2d-web-rig/#brother) · [**Blink study**](https://cryus-2000.github.io/live2d-web-rig/showcase/blink.html) · [**Skydeck at sunset**](https://cryus-2000.github.io/live2d-web-rig/?scene=deck#night) · [**Command Hall**](https://cryus-2000.github.io/live2d-web-rig/?scene=bridge#night) · [Download the standalone HTML](https://raw.githubusercontent.com/cryus-2000/live2d-web-rig/main/index.html)
+[**Silver Mist**](https://cryus-2000.github.io/live2d-web-rig/#silver) · [**Nightfall**](https://cryus-2000.github.io/live2d-web-rig/#night) · [**Blink study**](https://cryus-2000.github.io/live2d-web-rig/showcase/blink.html) · [**Skydeck at sunset**](https://cryus-2000.github.io/live2d-web-rig/?scene=deck#night) · [**Command Hall**](https://cryus-2000.github.io/live2d-web-rig/?scene=bridge#night) · [Download the standalone HTML](https://raw.githubusercontent.com/cryus-2000/live2d-web-rig/main/index.html)
 
 The demo runs in a WebGL 2 browser, including offline. It opens in English. Choose **中文** or **EN** in the header to switch languages without interrupting a pose.
 
-- Choose **Brother** in the character menu to see the lighter eye makeup, double ear cuff and fine chain. Try a head tilt or a breeze to check how the chain and the asymmetric hem move.
-- For either Sister outfit, press **P** to fold or release the arms. Switch outfits or toggle the jacket to inspect how the sleeves overlap.
+- COLAFAX opens in **Nightfall** with a straight vest, asymmetric culottes, light makeup and a fine ear chain. Open **Outfit** to switch to **Silver Mist** or change individual pieces. Both outfits share the same face, glasses, hair clip and earrings.
+- To recreate the earlier Nightfall look, choose **Fitted**, **Skirt**, **Natural** and **Aperture**, then turn off **Hold strap**.
+- Both outfits support all ten actions. Press **P** to fold or release the arms. Try switching jackets or outfits while holding a pose. **Settings → My presets** saves the clothing and appearance together.
 - Use **[** and **]** to cycle through 28 expressions. Try **Brow lift** with **Mix → Blush**.
 - Under **Scene**, choose **Command Hall** for an industrial operations room with a raised workstation platform, four camera views, and a route map synchronized with an elevation profile, or **Skydeck** for an industrial skyline at sunset. Both scenes were built in Blender. Use **More** to adjust the lighting or turn off motion.
 - Drag to pan, scroll to zoom, or press **F** for focus mode. Export a transparent PNG, a PNG with scenery, or a silent WebM in supported browsers.
 
-### Brother · Blink study
+### Blink study
 
 [Scrub through the blink](https://cryus-2000.github.io/live2d-web-rig/showcase/blink.html) or select **Closed eyes** to stop at 1.420 seconds. The study shows 17 frames rendered with Spine Canvas 4.2.121. Each eye switches between seven intermediate poses and a separate closed lid. Follow the ends of the lashes and the hair above the glasses as the eyes close.
 
@@ -58,4 +59,4 @@ From the repository root, run the checker with Python 3. It uses only the standa
 python skills/live2d-web-rig/scripts/check_parts.py index.html
 ```
 
-The main layer list contains 205 embedded parts. Brother shares the portrait renderer and loads a separate set of body layers. The checker can also read a [compatible local manifest](skills/live2d-web-rig/references/rigging.md#part-checker). It reports duplicate IDs, invalid pixel fields, missing images, dimension mismatches, and corrupt PNG chunks without running the page. Check movement and occlusion in the rendered frames.
+The demo uses one shared rig with 223 entries in its main layer list. The checker can also read a [compatible local manifest](skills/live2d-web-rig/references/rigging.md#part-checker). It reports duplicate IDs, invalid pixel fields, missing images, dimension mismatches, and corrupt PNG chunks without running the page. Check movement and occlusion in the rendered frames.
